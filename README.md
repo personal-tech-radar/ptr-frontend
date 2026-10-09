@@ -78,6 +78,10 @@ Access tokens live in application memory. Rotating refresh tokens are held in br
 - `/signals/:id` public SSR signal page
 - `/info/:id` public SSR information page linked from the footer
 
+Public info-page details use Editor.js 2.x OutputData objects. The portal renders `header` blocks
+as H2–H6 and `paragraph` blocks as paragraphs; inline HTML is sanitized, and links are limited to
+HTTP, HTTPS, and mailto URLs.
+
 SSR host validation allows `localhost`, `127.0.0.1`, and the production apex `personalradar.dev`. Do not use a wildcard in production.
 
 ## Email verification links

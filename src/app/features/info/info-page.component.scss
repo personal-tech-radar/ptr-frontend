@@ -20,7 +20,11 @@ h1 {
 article {
   max-inline-size: 51.25rem;
 }
-h2 {
+h2,
+h3,
+h4,
+h5,
+h6 {
   margin: 0 0 0.75rem;
   color: var(--ptr-steel);
   font-size: 0.875rem;
@@ -34,6 +38,15 @@ p {
   font-size: 0.875rem;
   line-height: 1.85;
   white-space: pre-wrap;
+}
+.content-message {
+  color: var(--ptr-muted);
+  font-style: italic;
+}
+a {
+  color: var(--ptr-cyan);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 @media (max-width: 720px) {
   main {

@@ -130,8 +130,29 @@ export interface InfoPageListItem {
   updatedAt: string;
 }
 
+export interface EditorJsHeaderBlock {
+  id?: string;
+  type: 'header';
+  data: { text: string; level: number };
+}
+
+export interface EditorJsParagraphBlock {
+  id?: string;
+  type: 'paragraph';
+  data: { text: string };
+}
+
+export type EditorJsBlock = EditorJsHeaderBlock | EditorJsParagraphBlock;
+
+/** Editor.js 2.x OutputData used by the public info-page API. */
+export interface EditorJsDocument {
+  time?: number;
+  blocks: EditorJsBlock[];
+  version?: string;
+}
+
 export interface InfoPage extends InfoPageListItem {
-  fullText: string;
+  fullText: EditorJsDocument;
 }
 
 export interface PublicFilterOption {
