@@ -86,13 +86,13 @@ SSR host validation allows `localhost`, `127.0.0.1`, and the production apex `pe
 
 ## Email verification links
 
-Verification emails must link to the frontend callback, not directly to the backend:
+Verification emails must link to the frontend callback, not directly to the backend. For the local Compose stack, that callback is:
 
-`http://localhost:4000/auth/verify-email?token=<verification-token>`
+`http://localhost:4300/auth/verify-email?token=<verification-token>`
 
-Set the backend `FRONT_APP_URL` to the public frontend origin. For local development it must be `http://localhost:4000`, not HTTPS, because the local SSR server does not terminate TLS. The generated `/auth/verify-email?token=...` link lands on this SSR-safe frontend callback, which consumes the token through `GET /auth/verify-email`, refreshes the registered user's session state, and continues to `/onboarding`. `/verify-email?token=...` remains available as a compatibility alias.
+Set the backend `FRONT_APP_URL` to the public frontend origin. The local Compose stack sets it to `http://localhost:4300`; a standalone production SSR server still defaults to port `4000`. The generated `/auth/verify-email?token=...` link lands on this SSR-safe frontend callback, which consumes the token through `GET /auth/verify-email`, refreshes the registered user's session state, and continues to `/onboarding`. `/verify-email?token=...` remains available as a compatibility alias.
 
-Run `npm run smoke:registration` with the frontend, backend, and local mailbox running to verify registration, the delivered email link, onboarding continuation, and authenticated redirects in a real browser.
+With the single `ptr-local` Compose stack running from the backend repository, run `npm run smoke:registration` and `npm run smoke:interactive` here. They default to the Compose portal at `http://localhost:4300`, and registration reads the local mailbox at `http://localhost:3400`; they do not start a host Angular server. Override `PTR_FRONTEND_URL` or `PTR_MAILBOX_URL` for another local setup. The interactive smoke checks public SSR, the backend health proxy, public preview, and registration validation. `npm run visual:compare` also targets the Compose portal by default but still requires the separate design reference server at `http://127.0.0.1:4100` (override with `PTR_DESIGN_URL`).
 
 ## Continuous integration and deployment
 
