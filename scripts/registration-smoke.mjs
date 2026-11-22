@@ -7,9 +7,12 @@ const errors = [];
 
 async function verificationLink(email) {
   for (let attempt = 0; attempt < 60; attempt++) {
-    const mailboxResponse = await fetch(`${mailboxUrl}/api/messages`);
+    const mailboxResponse = await fetch(
+      `${mailboxUrl}/api/messages?to=${encodeURIComponent(email)}`,
+    );
     if (!mailboxResponse.ok) throw new Error(`Mailbox returned ${mailboxResponse.status}`);
-    const message = (await mailboxResponse.json()).data.at(-1);
+    const messages = (await mailboxResponse.json()).data;
+    const message = messages.find((candidate) => [].concat(candidate?.to || []).includes(email));
     const linkMatch = message?.html?.match(/href="([^"]*\/auth\/verify-email\?token=[^"]+)"/);
     if (linkMatch) return new URL(linkMatch[1].replaceAll('&amp;', '&'));
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -33,7 +36,7 @@ async function addCustom(page, name) {
 
 async function runRegistration(page, suffix) {
   const runId = Date.now();
-  const email = `registration-smoke-${runId}-${suffix}@example.com`;
+  const email = `registration-smoke-${runId}-${suffix.toLowerCase()}@example.com`;
   page.setDefaultTimeout(15_000);
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`${suffix}: ${message.text()}`);

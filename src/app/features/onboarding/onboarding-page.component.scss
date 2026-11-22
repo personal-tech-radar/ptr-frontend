@@ -101,35 +101,6 @@
   margin-top: -16px;
   margin-bottom: 24px;
 }
-.stream-list,
-.digest {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 620px;
-  margin-top: 24px;
-}
-.stream-list button,
-.digest button {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: var(--ptr-muted);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-}
-.stream-list .selected,
-.digest button {
-  color: var(--ptr-orange);
-}
-.digest small {
-  display: block;
-  color: var(--ptr-muted);
-  font-size: 11.5px;
-  margin: 4px 0 0 26px;
-}
 .review {
   font-size: 13px;
   line-height: 2.1;

@@ -33,7 +33,7 @@
         <div class="section-label">Your profile</div>
         <p>
           Your interests shape Discover, while your tech stack shapes Protect. The GitHub profile is
-          optional and timezone controls when your digests are delivered.
+          optional and timezone keeps your radar on your schedule.
         </p>
         <form class="form-column" [formGroup]="profile">
           <label for="name">Display name</label
@@ -111,8 +111,8 @@
       @if (tab() === 'danger') {
         <div class="section-label danger-label">Delete account</div>
         <p class="critical-description">
-          Permanently delete your profile, radar preferences, saved signals and digest settings.
-          This action cannot be undone.
+          Permanently delete your profile, radar preferences, saved signals and account data. This
+          action cannot be undone.
         </p>
         @if (deleteConfirmation()) {
           <p class="confirmation-message" aria-live="polite">
