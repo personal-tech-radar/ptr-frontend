@@ -1,4 +1,3 @@
-export type ExperienceLevel = 'junior' | 'middle' | 'senior';
 export type TaxonomyKind = 'technology' | 'interest';
 export type FeedbackType = 'useful' | 'not_useful';
 
@@ -15,9 +14,6 @@ export interface User {
   displayName: string;
   timezone: string | null;
   githubUrl: string | null;
-  level: ExperienceLevel | null;
-  dailyDigestEnabled: boolean;
-  weeklyDigestEnabled: boolean;
   emailVerifiedAt: string | null;
   onboardingCompletedAt: string | null;
   createdAt: string;
@@ -47,7 +43,6 @@ export interface ContentStream {
 }
 
 export interface UserTaxonomy {
-  level: ExperienceLevel | null;
   technologyInterests: TaxonomyItem[];
   contentStreams: ContentStream[];
   onboardingCompletedAt: string | null;
@@ -163,7 +158,5 @@ export interface PublicFilterOption {
 export interface OnboardingPayload {
   timezone: string;
   githubUrl: string | null;
-  level: ExperienceLevel;
   technologyInterests: { kind: TaxonomyKind; name: string }[];
-  contentStreamIds: string[];
 }

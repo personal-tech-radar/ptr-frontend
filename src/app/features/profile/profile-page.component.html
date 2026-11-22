@@ -19,10 +19,6 @@
         {{ tab() === 'tech' ? '[+]' : '[-]' }} Technologies</button
       ><button [class.active]="tab() === 'interests'" type="button" (click)="tab.set('interests')">
         {{ tab() === 'interests' ? '[+]' : '[-]' }} Interests</button
-      ><button [class.active]="tab() === 'streams'" type="button" (click)="tab.set('streams')">
-        {{ tab() === 'streams' ? '[+]' : '[-]' }} Streams</button
-      ><button [class.active]="tab() === 'digest'" type="button" (click)="tab.set('digest')">
-        {{ tab() === 'digest' ? '[+]' : '[-]' }} Digest</button
       ><button [class.active]="tab() === 'security'" type="button" (click)="tab.set('security')">
         {{ tab() === 'security' ? '[+]' : '[-]' }} Security</button
       ><button [class.active]="tab() === 'danger'" type="button" (click)="tab.set('danger')">
@@ -36,28 +32,16 @@
       @if (tab() === 'profile') {
         <div class="section-label">Your profile</div>
         <p>
-          Experience level tunes how much background each summary carries. The GitHub profile is
-          optional and seeds suggestions from the languages you already use. Timezone is prefilled
-          from your browser and decides when the daily radar closes.
+          Your interests shape Discover, while your tech stack shapes Protect. The GitHub profile is
+          optional and timezone controls when your digests are delivered.
         </p>
         <form class="form-column" [formGroup]="profile">
           <label for="name">Display name</label
           ><input id="name" formControlName="displayName" /><label for="github"
             >GitHub profile <small>— optional</small></label
           ><input id="github" formControlName="githubUrl" />
-          <app-form-select
-            label="Experience level"
-            [value]="profile.controls.level.value"
-            [options]="experienceOptions"
-            (valueChange)="profile.controls.level.setValue($any($event))"
-          />
-          <app-form-select
-            label="Timezone — detected"
-            [searchable]="true"
-            [value]="profile.controls.timezone.value"
-            [options]="timezoneOptions"
-            (valueChange)="profile.controls.timezone.setValue($event)"
-          />
+          <label for="timezone">Timezone</label>
+          <input id="timezone" formControlName="timezone" />
         </form>
       }
       @if (tab() === 'tech') {
@@ -68,6 +52,7 @@
           label="Technologies"
           kind="technology"
           [inline]="true"
+          [max]="999"
           placeholder="search or type your own technology..."
           [items]="technologyItems()"
           [selected]="technologies()"
@@ -86,47 +71,13 @@
           label="Interests"
           kind="interest"
           [inline]="true"
+          [max]="999"
           placeholder="search or type your own interest..."
           [items]="interestItems()"
           [selected]="interests()"
           (selectedChange)="interests.set($event)"
           (searchQuery)="search('interest', $event)"
         />
-      }
-      @if (tab() === 'streams') {
-        <div class="section-label">Content streams</div>
-        <p>Streams group the radar into sections. Turn off anything you never read.</p>
-        <app-inline-option-selector
-          label="Content streams"
-          placeholder="search or type your own stream..."
-          [options]="streamOptions()"
-          [selectedIds]="selectedStreamIds()"
-          (toggled)="toggleStream($event)"
-        />
-      }
-      @if (tab() === 'digest') {
-        <div class="section-label">Digest</div>
-        <p>
-          The daily digest closes at the end of your day. The weekly one arrives Friday morning and
-          covers what the daily digests missed.
-        </p>
-        <p>Pick one or both — you can change the rhythm at any time.</p>
-        <app-inline-option-selector
-          label="Digest schedule"
-          placeholder="search digest schedule..."
-          [searchable]="false"
-          [showSelectionSummary]="false"
-          [options]="digestOptions"
-          [selectedIds]="selectedDigestIds()"
-          (toggled)="toggleDigest($event)"
-        />
-        @if (
-          !profile.controls.dailyDigestEnabled.value && !profile.controls.weeklyDigestEnabled.value
-        ) {
-          <p class="digest-warning">
-            ! with neither selected the radar stays on-site only — nothing is emailed to you
-          </p>
-        }
       }
       @if (tab() === 'security') {
         <div class="section-label">Change password</div>

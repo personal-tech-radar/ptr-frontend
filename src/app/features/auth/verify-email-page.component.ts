@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FrontendApiService } from '../../core/api/frontend-api.service';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
@@ -48,6 +48,9 @@ export class VerifyEmailPageComponent {
   readonly message = signal('Verifying your link…');
   readonly done = signal(false);
   constructor() {
+    afterNextRender(() => this.verifyInBrowser());
+  }
+  private verifyInBrowser(): void {
     const token = this.route.snapshot.queryParamMap.get('token');
     if (!token) {
       this.message.set('This verification link is missing its token.');
@@ -65,9 +68,7 @@ export class VerifyEmailPageComponent {
               void this.router.navigate(['/onboarding']);
             },
             error: () =>
-              void this.router.navigate(['/login'], {
-                queryParams: { returnUrl: '/onboarding' },
-              }),
+              void this.router.navigate(['/login'], { queryParams: { returnUrl: '/onboarding' } }),
           });
       },
       error: () => {

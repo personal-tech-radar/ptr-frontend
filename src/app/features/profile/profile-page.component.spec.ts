@@ -15,9 +15,6 @@ const user: User = {
   displayName: 'Jane',
   timezone: 'Europe/Tbilisi',
   githubUrl: null,
-  level: 'middle',
-  dailyDigestEnabled: false,
-  weeklyDigestEnabled: false,
   emailVerifiedAt: '2026-08-01T00:00:00Z',
   onboardingCompletedAt: '2026-08-01T00:00:00Z',
   createdAt: '2026-08-01T00:00:00Z',
@@ -25,12 +22,11 @@ const user: User = {
 };
 
 const selectedTaxonomy: UserTaxonomy = {
-  level: 'middle',
+  contentStreams: [],
   technologyInterests: [
     { id: 'terraform', kind: 'technology', name: 'Terraform', aliases: [] },
     { id: 'platform', kind: 'interest', name: 'Platform engineering', aliases: [] },
   ],
-  contentStreams: [],
   onboardingCompletedAt: '2026-08-01T00:00:00Z',
 };
 
