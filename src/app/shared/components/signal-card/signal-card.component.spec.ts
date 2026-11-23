@@ -12,8 +12,6 @@ const signal: SignalItem = {
   sourceName: 'Source',
   publishedAt: '2026-08-14T12:00:00Z',
   shortSummary: 'Summary',
-  complexityLevel: 'intermediate',
-  materialType: 'article',
   saved: false,
 };
 

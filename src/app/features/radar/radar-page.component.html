@@ -42,22 +42,6 @@
           }
         </p>
       </div>
-      <div class="filter-column">
-        <div class="filter-trigger"><h2>Streams</h2></div>
-        <p>
-          @for (option of streamOptions(); track option.id) {
-            <button
-              type="button"
-              [class.selected]="selectedStreamKeys().includes(option.id)"
-              (click)="toggleFilter('stream', option.id)"
-            >
-              {{ selectedStreamKeys().includes(option.id) ? '[×]' : '[ ]' }} {{ option.name }}
-            </button>
-          } @empty {
-            <span>None selected</span>
-          }
-        </p>
-      </div>
       <div>
         <h2>Saved</h2>
         <p>

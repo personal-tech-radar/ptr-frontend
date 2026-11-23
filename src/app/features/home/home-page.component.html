@@ -96,40 +96,6 @@
           }
         </p>
       </div>
-      <div class="filter-column">
-        <div class="filter-trigger">
-          <button
-            type="button"
-            [attr.aria-expanded]="openFilter() === 'stream'"
-            (click)="toggleOpen('stream')"
-          >
-            Streams <small>▾</small>
-          </button>
-          @if (openFilter() === 'stream') {
-            <app-ide-filter-popup
-              title="Streams"
-              [searchable]="false"
-              [options]="streams()"
-              [selectedIds]="selectedStreamIds()"
-              (toggled)="toggleSelection('stream', $event)"
-              (closed)="openFilter.set(null)"
-            />
-          }
-        </div>
-        <p>
-          @for (option of selectedOptions('stream'); track option.id) {
-            <button
-              type="button"
-              class="selected-chip"
-              (click)="toggleSelection('stream', option.id)"
-            >
-              [×] {{ option.name }}
-            </button>
-          } @empty {
-            <span>None selected</span>
-          }
-        </p>
-      </div>
     </div>
     @if (loading()) {
       <app-feed-skeleton />

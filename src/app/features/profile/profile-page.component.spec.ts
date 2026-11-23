@@ -22,7 +22,6 @@ const user: User = {
 };
 
 const selectedTaxonomy: UserTaxonomy = {
-  contentStreams: [],
   technologyInterests: [
     { id: 'terraform', kind: 'technology', name: 'Terraform', aliases: [] },
     { id: 'platform', kind: 'interest', name: 'Platform engineering', aliases: [] },
@@ -34,7 +33,6 @@ describe('ProfilePageComponent', () => {
   it('keeps the user selections visible when an optional catalog request fails', async () => {
     const api = {
       me: () => of(user),
-      streams: () => of([]),
       userTaxonomy: () => of(selectedTaxonomy),
       taxonomy: () => throwError(() => new Error('catalog unavailable')),
       infoPages: () => of([]),

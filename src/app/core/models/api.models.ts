@@ -33,18 +33,8 @@ export interface TaxonomyItem {
   aliases: string[];
 }
 
-export interface ContentStream {
-  id: string;
-  key: string;
-  name: string;
-  description: string | null;
-  sortOrder: number;
-  enabled: boolean;
-}
-
 export interface UserTaxonomy {
   technologyInterests: TaxonomyItem[];
-  contentStreams: ContentStream[];
   onboardingCompletedAt: string | null;
 }
 
@@ -55,10 +45,6 @@ export interface SignalItem {
   sourceName: string;
   publishedAt: string;
   shortSummary: string;
-  complexityLevel: 'beginner' | 'intermediate' | 'advanced' | null;
-  materialType: string | null;
-  streamId?: string | null;
-  streamName?: string | null;
   score?: number;
   saved?: boolean;
   feedback?: FeedbackType | null;
@@ -94,10 +80,6 @@ export interface PublicSignal {
   longSummary?: string | null;
   technologies: { id: string; name: string }[];
   interests: { id: string; name: string }[];
-  streams: { id: string; key: string; name: string }[];
-  primaryStream?: { id: string; key: string; name: string };
-  complexity?: string | null;
-  qualityScore?: number | null;
 }
 
 export interface PageMeta {

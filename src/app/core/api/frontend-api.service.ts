@@ -4,7 +4,6 @@ import { map } from 'rxjs';
 
 import { APP_CONFIG } from '../config/app-config';
 import {
-  ContentStream,
   FeedResponse,
   FeedbackType,
   AuthTokens,
@@ -63,9 +62,6 @@ export class FrontendApiService {
   userTaxonomy() {
     return this.http.get<UserTaxonomy>(`${this.api}/users/me/taxonomy`);
   }
-  streams() {
-    return this.http.get<ContentStream[]>(`${this.api}/content-streams`);
-  }
   taxonomy(kind: TaxonomyKind, q = '') {
     const params = new HttpParams().set('kind', kind).set('q', q).set('page', 1).set('limit', 30);
     return this.http
@@ -81,12 +77,8 @@ export class FrontendApiService {
       { params },
     );
   }
-  publicStreams() {
-    return this.http.get<ContentStream[]>(`${APP_CONFIG.publicApiUrl}/public/content-streams`);
-  }
   radar(
     filters: {
-      stream?: string[];
       technology?: string[];
       interest?: string[];
       saved?: boolean;
@@ -95,7 +87,6 @@ export class FrontendApiService {
     } = {},
   ) {
     let params = new HttpParams();
-    for (const value of filters.stream ?? []) params = params.append('stream', value);
     for (const value of filters.technology ?? []) params = params.append('technology', value);
     for (const value of filters.interest ?? []) params = params.append('interest', value);
     if (filters.saved) params = params.set('saved', true);
@@ -114,12 +105,7 @@ export class FrontendApiService {
   pipelineStatistics() {
     return this.http.get<PipelineStatistics>(`${APP_CONFIG.publicApiUrl}/public/feed/statistics`);
   }
-  preview(body: {
-    technologyInterestIds: string[];
-    contentStreamIds: string[];
-    dateFrom?: string;
-    dateTo?: string;
-  }) {
+  preview(body: { technologyInterestIds: string[]; dateFrom?: string; dateTo?: string }) {
     return this.http.post<PreviewFeedResponse>(`${APP_CONFIG.publicApiUrl}/feed/preview`, body);
   }
   infoPages() {
@@ -155,9 +141,5 @@ export function publicToSignal(item: PublicSignal): SignalItem {
     sourceName: typeof source === 'string' ? source : (source?.name ?? 'Independent source'),
     publishedAt: item.publishedAt ?? '',
     shortSummary: item.summary ?? '',
-    complexityLevel: (item.complexity as SignalItem['complexityLevel']) ?? null,
-    materialType: item.primaryStream?.name ?? item.streams?.[0]?.name ?? null,
-    streamId: item.primaryStream?.id ?? item.streams?.[0]?.id ?? null,
-    streamName: item.primaryStream?.name ?? item.streams?.[0]?.name ?? null,
   };
 }

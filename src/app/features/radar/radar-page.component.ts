@@ -36,17 +36,14 @@ import { HeaderComponent } from '../../shared/layout/header/header.component';
 })
 export class RadarPageComponent {
   private readonly api = inject(FrontendApiService);
-  private readonly streamByArticle = new Map<string, { id: string; name: string } | undefined>();
   readonly loading = signal(true);
   readonly error = signal('');
   readonly signals = signal<SignalItem[]>([]);
   readonly pending = signal<string | null>(null);
   readonly technologyOptions = signal<PublicFilterOption[]>([]);
   readonly interestOptions = signal<PublicFilterOption[]>([]);
-  readonly streamOptions = signal<PublicFilterOption[]>([]);
   readonly selectedTechnologyIds = signal<string[]>([]);
   readonly selectedInterestIds = signal<string[]>([]);
-  readonly selectedStreamKeys = signal<string[]>([]);
   readonly savedOnly = signal(false);
   readonly statistics = signal<PipelineStatistics | null>(null);
   readonly saveConfirmations = signal<string[]>([]);
@@ -58,8 +55,7 @@ export class RadarPageComponent {
   readonly groups = computed(() => {
     const grouped = new Map<string, SignalItem[]>();
     for (const item of this.signals()) {
-      const name = item.streamName ?? item.materialType ?? 'Signals';
-      grouped.set(name, [...(grouped.get(name) ?? []), item]);
+      grouped.set('Signals', [...(grouped.get('Signals') ?? []), item]);
     }
     return [...grouped.entries()].map(([name, items]) => ({ name, items }));
   });
@@ -72,19 +68,16 @@ export class RadarPageComponent {
   initialize(): void {
     forkJoin({
       taxonomy: this.api.userTaxonomy(),
-      streams: this.api.streams(),
     }).subscribe({
-      next: ({ taxonomy, streams }) => {
+      next: ({ taxonomy }) => {
         const technologies = taxonomy.technologyInterests.filter(
           (item) => item.kind === 'technology',
         );
         const interests = taxonomy.technologyInterests.filter((item) => item.kind === 'interest');
         this.technologyOptions.set(technologies.map(({ id, name }) => ({ id, name })));
         this.interestOptions.set(interests.map(({ id, name }) => ({ id, name })));
-        this.streamOptions.set(streams.map(({ key, name }) => ({ id: key, name })));
         this.selectedTechnologyIds.set(technologies.map((item) => item.id));
         this.selectedInterestIds.set(interests.map((item) => item.id));
-        this.selectedStreamKeys.set(taxonomy.contentStreams.map((stream) => stream.key));
         this.load(true);
       },
       error: () => this.load(),
@@ -100,38 +93,18 @@ export class RadarPageComponent {
           : initial
             ? { dateFrom: this.selectedDate(), dateTo: this.selectedDate() }
             : {
-                stream: this.selectedStreamKeys(),
                 technology: this.selectedTechnologyIds(),
                 interest: this.selectedInterestIds(),
                 dateFrom: this.selectedDate(),
                 dateTo: this.selectedDate(),
               },
       ),
-      publicFeed: this.api
-        .publicFeed({ dateFrom: this.selectedDate(), dateTo: this.selectedDate() })
-        .pipe(
-          catchError(() =>
-            of({ data: [], meta: { total: 0, page: 1, limit: 100, totalPages: 0 } }),
-          ),
-        ),
       statistics: this.statistics()
         ? of(this.statistics())
         : this.api.pipelineStatistics().pipe(catchError(() => of(null))),
     }).subscribe({
-      next: ({ feed, publicFeed, statistics }) => {
-        publicFeed.data.forEach((signal) =>
-          this.streamByArticle.set(
-            signal.articleId ?? signal.id,
-            signal.primaryStream ?? signal.streams[0],
-          ),
-        );
-        const signals = (feed.days ?? [])
-          .flatMap((d) => d.articles)
-          .map((item) => {
-            const stream = this.streamByArticle.get(item.articleId);
-            return stream ? { ...item, streamId: stream.id, streamName: stream.name } : item;
-          });
-        this.signals.set(signals);
+      next: ({ feed, statistics }) => {
+        this.signals.set((feed.days ?? []).flatMap((d) => d.articles));
         this.statistics.set(statistics);
         this.loading.set(false);
       },
@@ -156,13 +129,8 @@ export class RadarPageComponent {
     const current = this.dates().indexOf(this.selectedDate());
     this.selectDate(Math.max(0, Math.min(this.dates().length - 1, current + offset)));
   }
-  toggleFilter(kind: 'technology' | 'interest' | 'stream', id: string): void {
-    const target =
-      kind === 'technology'
-        ? this.selectedTechnologyIds
-        : kind === 'interest'
-          ? this.selectedInterestIds
-          : this.selectedStreamKeys;
+  toggleFilter(kind: 'technology' | 'interest', id: string): void {
+    const target = kind === 'technology' ? this.selectedTechnologyIds : this.selectedInterestIds;
     target.update((values) =>
       values.includes(id) ? values.filter((value) => value !== id) : [...values, id],
     );
