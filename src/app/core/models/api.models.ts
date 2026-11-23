@@ -80,6 +80,9 @@ export interface PublicSignal {
   longSummary?: string | null;
   technologies: { id: string; name: string }[];
   interests: { id: string; name: string }[];
+  /** Personalized action state is present when the API can resolve an authenticated viewer. */
+  saved?: boolean;
+  feedback?: FeedbackType | null;
 }
 
 export interface PageMeta {

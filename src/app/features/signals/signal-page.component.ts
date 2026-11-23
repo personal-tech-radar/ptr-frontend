@@ -18,14 +18,20 @@ import { FooterComponent } from '../../shared/layout/footer/footer.component';
 export class SignalPageComponent {
   readonly auth = inject(AuthSessionService);
   private readonly api = inject(FrontendApiService);
-  readonly pending = signal(false);
-  readonly saved = signal(false);
-  readonly saveConfirmed = signal(false);
-  readonly feedback = signal<'useful' | 'not_useful' | null>(null);
   readonly signal = inject(ActivatedRoute).snapshot.data['signal'] as PublicSignal;
+  readonly pending = signal(false);
+  readonly saved = signal(!!this.signal.saved);
+  readonly saveConfirmed = signal(false);
+  readonly feedback = signal<'useful' | 'not_useful' | null>(this.signal.feedback ?? null);
   readonly detailSummary = this.signal.longSummary ?? this.signal.summary ?? '';
   constructor() {
-    afterNextRender(() => this.auth.restore().subscribe());
+    afterNextRender(() =>
+      this.auth.restore().subscribe({
+        next: (user) => {
+          if (user) this.hydrateActionState();
+        },
+      }),
+    );
     const title = inject(Title),
       meta = inject(Meta);
     title.setTitle(`${this.signal.title} — Personal Tech Radar`);
@@ -39,6 +45,19 @@ export class SignalPageComponent {
     meta.updateTag({
       property: 'og:url',
       content: `${APP_CONFIG.siteUrl}/signals/${this.signal.id}`,
+    });
+  }
+  private hydrateActionState(): void {
+    this.api.radar().subscribe({
+      next: (feed) => {
+        const articleId = this.signal.articleId ?? this.signal.id;
+        const item = (feed.days ?? [])
+          .flatMap((day) => day.articles)
+          .find((candidate) => candidate.articleId === articleId);
+        if (!item) return;
+        this.saved.set(!!item.saved);
+        this.feedback.set(item.feedback ?? null);
+      },
     });
   }
   sourceName(): string {
