@@ -22,6 +22,16 @@ async function assertNoHorizontalOverflow(page, label) {
   }
 }
 
+async function assertFlatFeed(page, label) {
+  if (await page.locator('.signal-group').count()) {
+    throw new Error(`${label} still renders retired stream group wrappers`);
+  }
+  const bodyText = await page.locator('body').innerText();
+  if (/\b(?:streams?|content streams?)\b/i.test(bodyText)) {
+    throw new Error(`${label} still exposes a retired stream label`);
+  }
+}
+
 async function checkPublicPages(viewport) {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
@@ -32,6 +42,7 @@ async function checkPublicPages(viewport) {
     .first()
     .waitFor();
   await assertNoHorizontalOverflow(page, `home ${viewport.width}px`);
+  await assertFlatFeed(page, `home ${viewport.width}px`);
 
   const infoLinks = await page
     .locator('footer a[href^="/info/"]')
@@ -67,6 +78,7 @@ async function checkAuthenticatedPages(viewport) {
     .filter({ has: page.getByRole('button', { name: 'Technology' }) })
     .waitFor();
   await assertNoHorizontalOverflow(page, `radar ${viewport.width}px`);
+  await assertFlatFeed(page, `radar ${viewport.width}px`);
 
   const articleLink = page.locator('a[href^="/signals/"]').first();
   let articleHref = await articleLink.getAttribute('href');

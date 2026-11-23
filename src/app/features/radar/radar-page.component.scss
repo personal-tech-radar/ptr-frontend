@@ -75,32 +75,6 @@
   text-align: left;
   white-space: normal;
 }
-.signal-group {
-  margin-bottom: 32px;
-}
-.signal-group > header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.signal-group h3 {
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  margin: 0;
-  font-weight: 600;
-}
-.signal-group header > span {
-  color: var(--ptr-steel);
-}
-.signal-group i {
-  flex: 1;
-  border-top: 1px dashed var(--ptr-line);
-}
-.signal-group small {
-  color: var(--ptr-muted);
-}
 .empty {
   padding: 32px 0;
   color: var(--ptr-muted);

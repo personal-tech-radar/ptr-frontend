@@ -59,24 +59,15 @@
       } @else if (!signals().length) {
         <div class="empty">No signals match your current filters.</div>
       } @else {
-        @for (group of groups(); track group.name) {
-          <section class="signal-group">
-            <header>
-              <span>§</span>
-              <h3>{{ group.name }}</h3>
-              <i></i><small>{{ group.items.length }}</small>
-            </header>
-            @for (item of group.items; track item.articleId) {
-              <app-signal-card
-                [signal]="item"
-                [actions]="true"
-                [pending]="pending() === item.articleId"
-                [saveConfirmed]="saveConfirmations().includes(item.articleId)"
-                (save)="save(item)"
-                (feedback)="feedback(item, $event)"
-              />
-            }
-          </section>
+        @for (item of signals(); track item.articleId) {
+          <app-signal-card
+            [signal]="item"
+            [actions]="true"
+            [pending]="pending() === item.articleId"
+            [saveConfirmed]="saveConfirmations().includes(item.articleId)"
+            (save)="save(item)"
+            (feedback)="feedback(item, $event)"
+          />
         }
       }
     </div>

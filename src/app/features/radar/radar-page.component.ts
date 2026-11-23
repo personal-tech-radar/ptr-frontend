@@ -52,13 +52,6 @@ export class RadarPageComponent {
   readonly timelineLabels = computed(() =>
     buildRecentDateLabels(new Date(`${this.dates()[29]}T12:00:00Z`), 30),
   );
-  readonly groups = computed(() => {
-    const grouped = new Map<string, SignalItem[]>();
-    for (const item of this.signals()) {
-      grouped.set('Signals', [...(grouped.get('Signals') ?? []), item]);
-    }
-    return [...grouped.entries()].map(([name, items]) => ({ name, items }));
-  });
   constructor() {
     const browser = isPlatformBrowser(inject(PLATFORM_ID));
     afterNextRender(() => {

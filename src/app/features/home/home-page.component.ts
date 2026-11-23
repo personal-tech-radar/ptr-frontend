@@ -50,10 +50,6 @@ export class HomePageComponent {
     buildRecentDateLabels(new Date(`${this.dates()[29]}T12:00:00Z`), 30),
   );
   readonly statistics = signal<PipelineStatistics | null>(null);
-  readonly groups = computed(() => {
-    return this.signals().length ? [{ name: 'Signals', items: this.signals() }] : [];
-  });
-
   constructor() {
     forkJoin({
       technologies: this.loadCatalog('technology'),
