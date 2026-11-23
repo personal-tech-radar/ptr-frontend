@@ -94,7 +94,7 @@ Set the backend `FRONT_APP_URL` to the public frontend origin. The local Compose
 
 With the single `ptr-local` Compose stack running from the backend repository, run `npm run smoke:registration` and `npm run smoke:interactive` here. They default to the Compose portal at `http://localhost:4300`, and registration reads the local mailbox at `http://localhost:3400`; they do not start a host Angular server. Override `PTR_FRONTEND_URL` or `PTR_MAILBOX_URL` for another local setup. The interactive smoke checks public SSR, the backend health proxy, public preview, and registration validation. `npm run visual:compare` also targets the Compose portal by default but still requires the separate design reference server at `http://127.0.0.1:4100` (override with `PTR_DESIGN_URL`).
 
-The focused live portal journey checks (`node scripts/portal-journeys.mjs`) exercise the public home and active Info Pages at desktop and narrow viewports. Set `PTR_AUTH_EMAIL` and `PTR_AUTH_PASSWORD` to additionally exercise authenticated radar/article detail navigation and saved/feedback persistence against the local backend.
+The focused live portal journey checks (`node scripts/portal-journeys.mjs`) exercise the public home and active Info Pages at desktop and narrow viewports. Set `PTR_AUTH_EMAIL` and `PTR_AUTH_PASSWORD` to exercise the authenticated radar/article detail navigation and saved/feedback persistence against the local backend; both variables are required and the script fails rather than silently skipping this journey.
 
 ## Continuous integration and deployment
 
