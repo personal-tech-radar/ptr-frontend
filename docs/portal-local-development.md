@@ -85,10 +85,26 @@ npm run smoke:interactive
 and checks profile persistence on desktop (`1440px`) and mobile (`390px`). It requires the backend
 mail capture service and does not require a host Angular server.
 
-`smoke:interactive` checks the public home and Info Pages plus the authenticated flat radar and
-signal-detail flow at both desktop and mobile widths. It saves an article, verifies persistence,
-and submits feedback. It deliberately fails when `PTR_AUTH_EMAIL` or `PTR_AUTH_PASSWORD` is absent;
-use a verified, onboarded local account.
+`smoke:interactive` is a public desktop smoke only. It checks the public SSR response, the backend
+health proxy, the public Interests preview, and registration validation at `1440px`; it does not
+log in, visit the authenticated radar, or cover mobile layout. It also writes two screenshots under
+`reports/visual/`.
+
+For the authenticated desktop/mobile Playwright journey, run the actual script directly:
+
+```bash
+PTR_AUTH_EMAIL='verified-user@example.com' \
+PTR_AUTH_PASSWORD='the-local-password' \
+node scripts/portal-journeys.mjs
+```
+
+`portal-journeys.mjs` requires both auth variables even though it also checks public pages. It
+visits the public home and every active footer Info Page at desktop (`1440x1000`) and mobile
+(`390x844`), then logs in and checks the flat radar and signal detail at both viewports. The
+authenticated journey toggles a saved article, verifies saved-state persistence through the feed
+API after reload, restores the saved state when needed, and submits feedback. Use a verified,
+onboarded local account with an article available in the feed; the script fails rather than
+silently skipping authenticated coverage.
 
 Override endpoints only for an intentionally different local setup:
 
