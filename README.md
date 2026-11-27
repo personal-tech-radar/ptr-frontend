@@ -16,6 +16,9 @@ npm start
 
 The development server is available at `http://localhost:4200`.
 
+For the supported end-to-end setup, use the shared `ptr-local` Compose stack rather than a host
+Angular server. See [local development and portal verification](docs/portal-local-development.md).
+
 ## Verification
 
 ```bash
@@ -78,6 +81,17 @@ Access tokens live in application memory. Rotating refresh tokens are held in br
 - `/signals/:id` public SSR signal page
 - `/info/:id` public SSR information page linked from the footer
 
+The guest home (`/`) is a flat public preview. The authenticated `/radar` view is also a flat,
+date-navigable feed: its filters are **Technology**, **Interests**, and **Saved only**. There is no
+stream-group UI. User setup has three steps after email verification: Discover interests, Protect
+tech stack, and Review. Profile edits use the same two taxonomy concepts.
+
+The product's personal email digests use the same two directions: Discover and Protect. The portal
+does not currently expose a digest-history route. Sent issues are immutable backend archive records
+read through `GET /digest-archive` and `GET /digest-archive/:id`; the live portal feed and the sent
+archive are separate boundaries. Do not document the archive as a browser page until a portal route
+is added.
+
 Public info-page details use Editor.js 2.x OutputData objects. The portal renders `header` blocks
 as H2–H6 and `paragraph` blocks as paragraphs; inline HTML is sanitized, and links are limited to
 HTTP, HTTPS, and mailto URLs.
@@ -96,6 +110,9 @@ With the single `ptr-local` Compose stack running from the backend repository, r
 
 The focused live portal journey checks (`node scripts/portal-journeys.mjs`) exercise the public home and active Info Pages at desktop and narrow viewports. Set `PTR_AUTH_EMAIL` and `PTR_AUTH_PASSWORD` to exercise the authenticated radar/article detail navigation and saved/feedback persistence against the local backend; both variables are required and the script fails rather than silently skipping this journey.
 
+For the full Compose prerequisites, real backend environment values, stable local ports, and the
+desktop/mobile Playwright coverage, use [local development and portal verification](docs/portal-local-development.md).
+
 ## Continuous integration and deployment
 
 Pull requests run unit tests, ESLint, and Prettier checks on Node.js 22. The production workflow is started manually in GitHub Actions. It repeats the tests, publishes `prod` and commit-SHA Docker image tags to Docker Hub, and triggers the Dokploy deployment webhook.
@@ -112,6 +129,11 @@ Configure these runtime environment variables in Dokploy, not as Docker build ar
 - `PTR_BACKEND_URL` — backend origin reachable from the deployed frontend container.
 - `PTR_BACKEND_API_KEY` — API key used only by the SSR server for protected public API requests.
 - `PORT` — internal Angular SSR port; keep the default `4000` because Nginx proxies to it inside the container.
+
+The exact feature-branch, PR, verification, merge, and production-dispatch procedure is documented
+in [the release runbook](docs/portal-release-runbook.md). This repository has no push-to-main
+deployment trigger: production deployment is a manual `workflow_dispatch` of
+`.github/workflows/deploy-prod.yml` after the change is merged to `main`.
 
 ## Production edge and traffic filtering
 
