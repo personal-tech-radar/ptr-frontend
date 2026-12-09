@@ -48,6 +48,7 @@ export interface SignalItem {
   score?: number;
   saved?: boolean;
   feedback?: FeedbackType | null;
+  direction?: 'discover' | 'protect';
 }
 
 export interface SignalDayGroup {
@@ -65,6 +66,7 @@ export interface PipelineStatistics {
   articlesCollected: number;
   articlesAnalyzed: number;
   selectedForRadar: number | null;
+  candidateSources?: number | null;
 }
 
 export interface PublicSignal {
@@ -142,6 +144,5 @@ export interface PublicFilterOption {
 
 export interface OnboardingPayload {
   timezone: string;
-  githubUrl: string | null;
   technologyInterests: { kind: TaxonomyKind; name: string }[];
 }

@@ -68,27 +68,44 @@
         </p>
         <dl class="review">
           <dt>Discover interests</dt>
-          <dd>{{ interests().length }} selected</dd>
+          <dd>
+            @for (item of interests(); track item.id; let last = $last) {
+              <span>{{ item.name }}</span
+              >{{ last ? '' : ', ' }}
+            } @empty {
+              <span>None selected</span>
+            }
+          </dd>
           <dt>Protect tech stack</dt>
-          <dd>{{ technologies().length }} selected</dd>
+          <dd>
+            @for (item of technologies(); track item.id; let last = $last) {
+              <span>{{ item.name }}</span
+              >{{ last ? '' : ', ' }}
+            } @empty {
+              <span>None selected</span>
+            }
+          </dd>
           <dt>Timezone</dt>
           <dd>{{ form.controls.timezone.value || 'Detecting…' }}</dd>
         </dl>
-        <label for="github">GitHub profile <small>— optional</small></label>
-        <input id="github" formControlName="githubUrl" placeholder="github.com/username" />
+      }
+      <div class="step-actions">
+        @if (step() > 0) {
+          <button type="button" class="back btn" (click)="back()">← Back</button>
+        }
+        <button
+          type="button"
+          class="continue btn btn--primary"
+          [disabled]="pending()"
+          (click)="next()"
+        >
+          {{ step() === steps.length - 1 ? 'Build my radar →' : 'Continue →' }}
+        </button>
+      </div>
+      @if (error()) {
+        <p class="form-error" aria-live="polite">{{ error() }}</p>
       }
     </section>
-    @if (error()) {
-      <p class="form-error" aria-live="polite">{{ error() }}</p>
-    }
-    <div class="actions">
-      @if (step() > 0) {
-        <button type="button" class="back" (click)="back()">← Back</button>
-      }
-      <button type="button" class="next" [disabled]="pending()" (click)="next()">
-        {{ step() === steps.length - 1 ? 'Build my radar →' : 'Continue →' }}
-      </button>
-    </div>
   </main>
   <app-footer />
 </div>

@@ -32,7 +32,6 @@ export class OnboardingPageComponent {
   readonly steps = ['Interests · Discover', 'Tech stack · Protect', 'Review'];
   readonly form = this.fb.nonNullable.group({
     timezone: ['', [Validators.required]],
-    githubUrl: [''],
   });
 
   constructor() {
@@ -84,7 +83,6 @@ export class OnboardingPageComponent {
     this.api
       .onboarding({
         ...value,
-        githubUrl: value.githubUrl || null,
         technologyInterests: [...this.interests(), ...this.technologies()].map(
           ({ kind, name }) => ({ kind, name }),
         ),

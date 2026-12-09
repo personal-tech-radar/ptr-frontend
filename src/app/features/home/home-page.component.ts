@@ -13,6 +13,7 @@ import { FeedSkeletonComponent } from '../../shared/components/feed-skeleton/fee
 import { IdeFilterPopupComponent } from '../../shared/components/ide-filter-popup/ide-filter-popup.component';
 import { SignalCardComponent } from '../../shared/components/signal-card/signal-card.component';
 import { FooterComponent } from '../../shared/layout/footer/footer.component';
+import { hasRadarFilters } from '../radar/radar-date-state';
 
 type FilterName = 'technology' | 'interest';
 
@@ -121,9 +122,15 @@ export class HomePageComponent {
   }
 
   loadPreview(): void {
+    const requestId = ++this.previewRequestId;
+    if (!hasRadarFilters(this.selectedTechnologyIds(), this.selectedInterestIds())) {
+      this.signals.set([]);
+      this.loading.set(false);
+      this.error.set('');
+      return;
+    }
     this.loading.set(true);
     this.error.set('');
-    const requestId = ++this.previewRequestId;
     this.api
       .preview({
         technologyInterestIds: [...this.selectedTechnologyIds(), ...this.selectedInterestIds()],

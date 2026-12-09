@@ -35,4 +35,23 @@ describe('SignalCardComponent', () => {
     expect(saveButton.getAttribute('aria-pressed')).toBe('true');
     expect(saveButton.getAttribute('aria-live')).toBe('polite');
   });
+
+  it('renders the saved-only action as a filled remove button', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SignalCardComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(SignalCardComponent);
+    fixture.componentRef.setInput('signal', signal);
+    fixture.componentRef.setInput('actions', true);
+    fixture.componentRef.setInput('savedOnly', true);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const saveButton = element.querySelectorAll<HTMLButtonElement>('button').item(2);
+    expect(saveButton.textContent?.trim()).toContain('[×] Remove from saved');
+    expect(saveButton.classList.contains('saved-action')).toBe(true);
+    expect(saveButton.getAttribute('aria-pressed')).toBe('true');
+  });
 });

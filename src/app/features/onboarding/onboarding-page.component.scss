@@ -55,6 +55,18 @@
   min-height: 340px;
   flex: 1;
 }
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ptr-line);
+}
+.step-actions .continue {
+  margin-left: auto;
+}
 .section-label {
   font-size: 12px;
   text-transform: uppercase;
@@ -109,30 +121,11 @@
 .review span {
   color: var(--ptr-orange);
 }
-.step-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 28px;
-}
-.continue {
-  background: var(--ptr-green);
-  border: 1px solid var(--ptr-green);
-  color: var(--ptr-bg);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 11px 22px;
-  box-shadow: 4px 4px 0 var(--ptr-surface);
-  cursor: pointer;
-}
 .back {
-  border: 0;
-  background: none;
+  margin-left: 0;
+  border-color: var(--ptr-blue);
+  background: var(--ptr-surface);
   color: var(--ptr-blue);
-  font: inherit;
-  font-size: 12.5px;
-  cursor: pointer;
 }
 .form-error {
   color: var(--ptr-orange);
@@ -151,5 +144,12 @@
   }
   .step-panel {
     padding: 22px;
+  }
+  .step-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+  .step-actions .continue {
+    margin-left: 0;
   }
 }

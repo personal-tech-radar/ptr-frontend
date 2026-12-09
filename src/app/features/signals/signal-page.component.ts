@@ -19,19 +19,21 @@ export class SignalPageComponent {
   readonly auth = inject(AuthSessionService);
   private readonly api = inject(FrontendApiService);
   readonly signal = inject(ActivatedRoute).snapshot.data['signal'] as PublicSignal;
+  private readonly articleId = this.signal.articleId ?? this.signal.id;
   readonly pending = signal(false);
   readonly saved = signal(!!this.signal.saved);
   readonly saveConfirmed = signal(false);
   readonly feedback = signal<'useful' | 'not_useful' | null>(this.signal.feedback ?? null);
   readonly detailSummary = this.signal.longSummary ?? this.signal.summary ?? '';
   constructor() {
-    afterNextRender(() =>
+    afterNextRender(() => {
+      window.scrollTo(0, 0);
       this.auth.restore().subscribe({
         next: (user) => {
           if (user) this.hydrateActionState();
         },
-      }),
-    );
+      });
+    });
     const title = inject(Title),
       meta = inject(Meta);
     title.setTitle(`${this.signal.title} — Personal Tech Radar`);
@@ -50,10 +52,9 @@ export class SignalPageComponent {
   private hydrateActionState(): void {
     this.api.radar().subscribe({
       next: (feed) => {
-        const articleId = this.signal.articleId ?? this.signal.id;
         const item = (feed.days ?? [])
           .flatMap((day) => day.articles)
-          .find((candidate) => candidate.articleId === articleId);
+          .find((candidate) => candidate.articleId === this.articleId);
         if (!item) return;
         this.saved.set(!!item.saved);
         this.feedback.set(item.feedback ?? null);
@@ -67,7 +68,7 @@ export class SignalPageComponent {
   toggleSave(): void {
     if (this.pending()) return;
     this.pending.set(true);
-    const request = this.saved() ? this.api.unsave(this.signal.id) : this.api.save(this.signal.id);
+    const request = this.saved() ? this.api.unsave(this.articleId) : this.api.save(this.articleId);
     const wasSaved = this.saved();
     request.subscribe({
       next: () => {
@@ -86,7 +87,7 @@ export class SignalPageComponent {
   setFeedback(value: 'useful' | 'not_useful'): void {
     if (this.pending()) return;
     this.pending.set(true);
-    this.api.feedback(this.signal.articleId ?? this.signal.id, value).subscribe({
+    this.api.feedback(this.articleId, value).subscribe({
       next: () => {
         this.feedback.set(value);
         this.pending.set(false);

@@ -23,11 +23,12 @@
       ><button
         type="button"
         [disabled]="pending()"
-        [attr.aria-pressed]="signal().saved"
+        [class.saved-action]="signal().saved || savedOnly()"
+        [attr.aria-pressed]="signal().saved || savedOnly()"
         aria-live="polite"
         (click)="save.emit()"
       >
-        {{ signal().saved ? '[×]' : '[+]' }} {{ saveLabel() }}
+        {{ signal().saved || savedOnly() ? '[×]' : '[+]' }} {{ saveLabel() }}
       </button>
     </div>
   }

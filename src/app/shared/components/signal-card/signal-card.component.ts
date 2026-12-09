@@ -13,14 +13,15 @@ import { FeedbackType, SignalItem } from '../../../core/models/api.models';
 export class SignalCardComponent {
   readonly signal = input.required<SignalItem>();
   readonly actions = input(false);
+  readonly savedOnly = input(false);
   readonly pending = input(false);
   readonly saveConfirmed = input(false);
   readonly save = output<void>();
   readonly feedback = output<FeedbackType>();
 
   saveLabel(): string {
-    if (this.pending()) return this.signal().saved ? 'Removing…' : 'Saving…';
+    if (this.pending()) return this.signal().saved || this.savedOnly() ? 'Removing…' : 'Saving…';
     if (this.saveConfirmed()) return 'Saved successfully';
-    return this.signal().saved ? 'Remove from saved' : 'Save for later';
+    return this.signal().saved || this.savedOnly() ? 'Remove from saved' : 'Save for later';
   }
 }

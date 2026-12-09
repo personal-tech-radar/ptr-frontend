@@ -47,6 +47,11 @@
   color: var(--ptr-green);
   border-color: var(--ptr-green);
 }
+.actions button.saved-action {
+  background: var(--ptr-purple);
+  border-color: var(--ptr-purple);
+  color: var(--ptr-bg);
+}
 .actions button:first-child[aria-pressed='true'] {
   border-color: var(--ptr-green);
   color: var(--ptr-green);

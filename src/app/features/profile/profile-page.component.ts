@@ -98,7 +98,6 @@ export class ProfilePageComponent {
         switchMap(() =>
           this.api.onboarding({
             timezone: v.timezone,
-            githubUrl: v.githubUrl || null,
             technologyInterests: [...this.technologies(), ...this.interests()].map((item) => ({
               kind: item.kind,
               name: item.name,

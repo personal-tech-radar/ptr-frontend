@@ -102,7 +102,13 @@
     } @else if (error()) {
       <div class="empty">{{ error() }}</div>
     } @else if (!signals().length) {
-      <div class="empty">No signals match your current filters.</div>
+      <div class="empty">
+        @if (!selectedTechnologyIds().length && !selectedInterestIds().length) {
+          Choose interests or technologies to see articles on your radar
+        } @else {
+          No signals match your current filters.
+        }
+      </div>
     } @else {
       @for (item of signals(); track item.articleId) {
         <app-signal-card [signal]="item" />

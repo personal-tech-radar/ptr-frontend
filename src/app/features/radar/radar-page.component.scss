@@ -20,6 +20,18 @@
 }
 .feed-stage {
   min-block-size: 68rem;
+  margin-top: 28px;
+}
+.feed-section h2 {
+  color: var(--ptr-green);
+  font-size: 15px;
+  font-weight: 400;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.feed-section + .feed-section {
+  margin-top: 30px;
 }
 .filter-column,
 .filter-trigger {
@@ -84,7 +96,7 @@
 }
 .pipeline {
   padding-top: 8px;
-  margin-top: 48px;
+  margin-top: 24px;
   font-size: 13px;
 }
 .pipeline > p {
