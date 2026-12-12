@@ -41,6 +41,8 @@ export interface UserTaxonomy {
 export interface SignalItem {
   articleId: string;
   title: string;
+  displayHeadline?: string;
+  affectedTechnology?: string | null;
   url: string;
   sourceName: string;
   publishedAt: string;
@@ -49,6 +51,7 @@ export interface SignalItem {
   saved?: boolean;
   feedback?: FeedbackType | null;
   direction?: 'discover' | 'protect';
+  protectContent?: ProtectContent | null;
 }
 
 export interface SignalDayGroup {
@@ -73,6 +76,8 @@ export interface PublicSignal {
   id: string;
   articleId?: string;
   title: string;
+  displayHeadline?: string | null;
+  affectedTechnology?: string | null;
   originalUrl: string;
   publicRedirectUrl: string;
   source: unknown;
@@ -80,11 +85,18 @@ export interface PublicSignal {
   publishedAt?: string | null;
   summary?: string | null;
   longSummary?: string | null;
+  protectContent?: ProtectContent | null;
   technologies: { id: string; name: string }[];
   interests: { id: string; name: string }[];
   /** Personalized action state is present when the API can resolve an authenticated viewer. */
   saved?: boolean;
   feedback?: FeedbackType | null;
+}
+
+export interface ProtectContent {
+  summary: string;
+  evidence: string[];
+  actions: string[];
 }
 
 export interface PageMeta {

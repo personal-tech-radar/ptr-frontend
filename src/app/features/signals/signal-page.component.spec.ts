@@ -11,12 +11,19 @@ import { SignalPageComponent } from './signal-page.component';
 const signal: PublicSignal = {
   id: 'article-1',
   title: 'Signal title',
+  displayHeadline: 'A human-readable signal headline',
+  affectedTechnology: 'Angular',
   originalUrl: 'https://example.com/article-1',
   publicRedirectUrl: '/go/articles/article-1',
   source: { name: 'Source' },
   publishedAt: '2026-08-14T12:00:00Z',
   summary: 'Summary',
-  longSummary: 'Detailed summary',
+  longSummary: 'First paragraph.\n\nSecond paragraph.',
+  protectContent: {
+    summary: 'A grounded protect summary.',
+    evidence: ['Observed evidence'],
+    actions: ['Review the affected dependency'],
+  },
   technologies: [],
   interests: [],
 };
@@ -67,5 +74,33 @@ describe('SignalPageComponent', () => {
     expect(api.radar).toHaveBeenCalledOnce();
     expect(fixture.componentInstance.saved()).toBe(true);
     expect(fixture.componentInstance.feedback()).toBe('useful');
+  });
+
+  it('renders the grounded headline, paragraphs, and Protect guidance semantically', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SignalPageComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { data: { signal } } } },
+        {
+          provide: FrontendApiService,
+          useValue: { infoPages: vi.fn(() => of([])), radar: vi.fn(() => of({ days: [] })) },
+        },
+        {
+          provide: AuthSessionService,
+          useValue: { authenticated: vi.fn(() => false), restore: vi.fn(() => of(null)) },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(SignalPageComponent);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h1')?.textContent).toContain('A human-readable signal headline');
+    expect(element.querySelectorAll('.summary p')).toHaveLength(2);
+    expect(element.querySelector('.protect-content ul')?.textContent).toContain(
+      'Observed evidence',
+    );
+    expect(element.querySelector('.protect-content')?.innerHTML).not.toContain('<script');
   });
 });

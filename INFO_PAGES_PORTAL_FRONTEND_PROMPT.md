@@ -12,8 +12,16 @@ The backend is being changed to return `fullText` as a JSON object in PostgreSQL
 {
   "time": 1700000000000,
   "blocks": [
-    { "id": "optional-block-id", "type": "header", "data": { "text": "Section title", "level": 2 } },
-    { "id": "optional-block-id", "type": "paragraph", "data": { "text": "Text with an optional inline <a href=\"https://example.com\">link</a>." } }
+    {
+      "id": "optional-block-id",
+      "type": "header",
+      "data": { "text": "Section title", "level": 2 }
+    },
+    {
+      "id": "optional-block-id",
+      "type": "paragraph",
+      "data": { "text": "Text with an optional inline <a href=\"https://example.com\">link</a>." }
+    }
   ],
   "version": "2.x"
 }

@@ -137,6 +137,9 @@ export function publicToSignal(item: PublicSignal): SignalItem {
   return {
     articleId: item.articleId ?? item.id,
     title: item.title,
+    displayHeadline: item.displayHeadline ?? undefined,
+    affectedTechnology: item.affectedTechnology,
+    protectContent: item.protectContent,
     url: item.publicRedirectUrl || item.originalUrl,
     sourceName: typeof source === 'string' ? source : (source?.name ?? 'Independent source'),
     publishedAt: item.publishedAt ?? '',

@@ -7,9 +7,14 @@
   />
   <main class="container signal-detail">
     <article>
-      <h1>{{ signal.title }}</h1>
+      <h1>{{ detailHeadline }}</h1>
       <div class="metadata">
         <div>{{ signal.publishedAt ? signal.publishedAt.slice(0, 10) : '' }}</div>
+        @if (affectedTechnology) {
+          <div>
+            Technology: <span>{{ affectedTechnology }}</span>
+          </div>
+        }
         @if (signal.technologies.length) {
           <div>
             Technologies:
@@ -31,9 +36,45 @@
           </div>
         }
       </div>
-      <div class="summary">
-        <p>{{ detailSummary }}</p>
-      </div>
+      @if (summaryParagraphs.length) {
+        <section class="summary" aria-labelledby="article-summary-heading">
+          <h2 id="article-summary-heading">Summary</h2>
+          @for (paragraph of summaryParagraphs; track paragraph) {
+            <p>{{ paragraph }}</p>
+          }
+        </section>
+      }
+      @if (protectContent) {
+        <section class="protect-content" aria-labelledby="protect-content-heading">
+          <h2 id="protect-content-heading">Protect guidance</h2>
+          @if (protectContent.summary) {
+            <section aria-labelledby="protect-summary-heading">
+              <h3 id="protect-summary-heading">What is happening</h3>
+              <p>{{ protectContent.summary }}</p>
+            </section>
+          }
+          @if (protectContent.evidence.length) {
+            <section aria-labelledby="protect-evidence-heading">
+              <h3 id="protect-evidence-heading">Evidence</h3>
+              <ul>
+                @for (item of protectContent.evidence; track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </section>
+          }
+          @if (protectContent.actions.length) {
+            <section aria-labelledby="protect-actions-heading">
+              <h3 id="protect-actions-heading">Recommended actions</h3>
+              <ul>
+                @for (item of protectContent.actions; track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </section>
+          }
+        </section>
+      }
       @if (auth.authenticated()) {
         <div class="detail-actions" aria-label="Signal actions">
           <button
@@ -68,7 +109,7 @@
         target="_blank"
         rel="noopener noreferrer"
         ><div class="section-label">Go to the origin</div>
-        <h2>{{ signal.title }}</h2>
+        <h2>{{ detailHeadline }}</h2>
         <p>{{ signal.summary || 'Read the original publication for the full source context.' }}</p>
         <span>{{ sourceName() }} →</span></a
       >

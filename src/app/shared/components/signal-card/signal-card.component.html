@@ -1,7 +1,10 @@
 <article class="signal-row">
   <a class="content" [routerLink]="['/signals', signal().articleId]"
-    ><h4>{{ signal().title }}</h4>
+    ><h4>{{ signal().displayHeadline || signal().title }}</h4>
     <div class="source">{{ signal().sourceName }}</div>
+    @if (signal().affectedTechnology) {
+      <div class="technology">Technology: {{ signal().affectedTechnology }}</div>
+    }
     <p>{{ signal().shortSummary }}</p></a
   >
   @if (actions()) {

@@ -2,7 +2,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal } f
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { APP_CONFIG } from '../../core/config/app-config';
-import { PublicSignal } from '../../core/models/api.models';
+import { ProtectContent, PublicSignal } from '../../core/models/api.models';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { FrontendApiService } from '../../core/api/frontend-api.service';
 import { HeaderComponent } from '../../shared/layout/header/header.component';
@@ -25,6 +25,14 @@ export class SignalPageComponent {
   readonly saveConfirmed = signal(false);
   readonly feedback = signal<'useful' | 'not_useful' | null>(this.signal.feedback ?? null);
   readonly detailSummary = this.signal.longSummary ?? this.signal.summary ?? '';
+  readonly detailHeadline = this.signal.displayHeadline?.trim()
+    ? this.signal.displayHeadline.trim()
+    : this.signal.title;
+  readonly affectedTechnology = this.signal.affectedTechnology?.trim()
+    ? this.signal.affectedTechnology.trim()
+    : null;
+  readonly summaryParagraphs = splitParagraphs(this.detailSummary);
+  readonly protectContent = normalizeProtectContent(this.signal.protectContent);
   constructor() {
     afterNextRender(() => {
       window.scrollTo(0, 0);
@@ -36,12 +44,12 @@ export class SignalPageComponent {
     });
     const title = inject(Title),
       meta = inject(Meta);
-    title.setTitle(`${this.signal.title} — Personal Tech Radar`);
+    title.setTitle(`${this.detailHeadline} — Personal Tech Radar`);
     const description = (
       this.detailSummary || 'A public engineering signal from Personal Tech Radar'
     ).slice(0, 160);
     meta.updateTag({ name: 'description', content: description });
-    meta.updateTag({ property: 'og:title', content: this.signal.title });
+    meta.updateTag({ property: 'og:title', content: this.detailHeadline });
     meta.updateTag({ property: 'og:description', content: description });
     meta.updateTag({ property: 'og:type', content: 'article' });
     meta.updateTag({
@@ -95,4 +103,28 @@ export class SignalPageComponent {
       error: () => this.pending.set(false),
     });
   }
+}
+
+function splitParagraphs(value: string): string[] {
+  return value
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replace(/\s*\n\s*/g, ' ').trim())
+    .filter(Boolean);
+}
+
+function normalizeProtectContent(value: PublicSignal['protectContent']): ProtectContent | null {
+  if (!value) return null;
+  return {
+    summary: typeof value.summary === 'string' ? value.summary.trim() : '',
+    evidence: Array.isArray(value.evidence)
+      ? value.evidence.filter(
+          (item): item is string => typeof item === 'string' && item.trim().length > 0,
+        )
+      : [],
+    actions: Array.isArray(value.actions)
+      ? value.actions.filter(
+          (item): item is string => typeof item === 'string' && item.trim().length > 0,
+        )
+      : [],
+  };
 }
