@@ -1,8 +1,16 @@
 import { chromium } from 'playwright';
 
+const baseUrl = (process.env.PTR_FRONTEND_URL ?? 'http://localhost:4300').replace(/\/$/, '');
+const landingResponse = await fetch(baseUrl);
+if (!landingResponse.ok) throw new Error(`Public SSR returned ${landingResponse.status}`);
+const landingHtml = await landingResponse.text();
+if (!landingHtml.includes('<app-root')) throw new Error('Public SSR markup is missing');
+const healthResponse = await fetch(`${baseUrl}/api/backend/health`);
+if (!healthResponse.ok) throw new Error(`Backend proxy returned ${healthResponse.status}`);
+
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-await page.goto('http://127.0.0.1:4000', { waitUntil: 'networkidle' });
+await page.goto(baseUrl, { waitUntil: 'networkidle' });
 await page
   .getByRole('button', { name: /Interests/ })
   .first()
@@ -16,7 +24,7 @@ await page.getByRole('option').first().click();
 if (!(await preview).ok()) throw new Error('Public preview request failed');
 await page.screenshot({ path: 'reports/visual/landing-filter-open.png', fullPage: false });
 
-await page.goto('http://127.0.0.1:4000/register', { waitUntil: 'networkidle' });
+await page.goto(`${baseUrl}/register`, { waitUntil: 'networkidle' });
 await page.getByLabel('Email', { exact: true }).fill('invalid');
 await page.getByLabel('Repeat email').fill('different@example.com');
 await page.getByLabel('Password', { exact: true }).fill('short');

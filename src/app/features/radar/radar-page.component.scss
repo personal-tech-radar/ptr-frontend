@@ -20,6 +20,18 @@
 }
 .feed-stage {
   min-block-size: 68rem;
+  margin-top: 28px;
+}
+.feed-section h2 {
+  color: var(--ptr-green);
+  font-size: 15px;
+  font-weight: 400;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.feed-section + .feed-section {
+  margin-top: 30px;
 }
 .filter-column,
 .filter-trigger {
@@ -75,32 +87,6 @@
   text-align: left;
   white-space: normal;
 }
-.signal-group {
-  margin-bottom: 32px;
-}
-.signal-group > header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.signal-group h3 {
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  margin: 0;
-  font-weight: 600;
-}
-.signal-group header > span {
-  color: var(--ptr-steel);
-}
-.signal-group i {
-  flex: 1;
-  border-top: 1px dashed var(--ptr-line);
-}
-.signal-group small {
-  color: var(--ptr-muted);
-}
 .empty {
   padding: 32px 0;
   color: var(--ptr-muted);
@@ -110,7 +96,7 @@
 }
 .pipeline {
   padding-top: 8px;
-  margin-top: 48px;
+  margin-top: 24px;
   font-size: 13px;
 }
 .pipeline > p {
@@ -130,7 +116,6 @@
   .filters {
     grid-template-columns: 1fr;
     padding: 20px;
-    min-block-size: 24rem;
   }
   .feed-stage {
     min-block-size: 78rem;

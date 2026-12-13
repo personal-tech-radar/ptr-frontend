@@ -25,4 +25,14 @@ describe('buildRecentDateLabels', () => {
       '2026-08-14',
     ]);
   });
+
+  it('uses the supplied user timezone for the calendar day', () => {
+    const lateUtc = new Date('2026-08-14T23:30:00Z');
+
+    expect(buildRecentDates(lateUtc, 2, 'America/Los_Angeles')).toEqual([
+      '2026-08-13',
+      '2026-08-14',
+    ]);
+    expect(buildRecentDateLabels(lateUtc, 2, 'America/Los_Angeles')).toEqual(['Thu 13', 'Today']);
+  });
 });

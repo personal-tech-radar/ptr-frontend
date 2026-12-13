@@ -2,14 +2,36 @@
   <app-header [authenticated]="false" actionLabel="← Back to today's radar" actionLink="/" />
   <main class="container">
     <h1>{{ page().title }}</h1>
-    <div class="updated">Last updated · {{ page().updatedAt | date: 'dd MMM yyyy' }}</div>
+    <div class="updated">Last updated · {{ updatedDate() }}</div>
     <article>
-      @for (block of blocks(); track $index) {
-        @if (block.type === 'heading' && block.data.level !== 1) {
-          <h2>{{ block.data.text }}</h2>
-        } @else if (block.type === 'paragraph') {
-          <p>{{ block.data.text }}</p>
+      @if (contentState() === 'ready') {
+        @for (block of blocks(); track $index) {
+          @if (block.type === 'header') {
+            @switch (block.level) {
+              @case (2) {
+                <h2 [innerHTML]="block.html"></h2>
+              }
+              @case (3) {
+                <h3 [innerHTML]="block.html"></h3>
+              }
+              @case (4) {
+                <h4 [innerHTML]="block.html"></h4>
+              }
+              @case (5) {
+                <h5 [innerHTML]="block.html"></h5>
+              }
+              @case (6) {
+                <h6 [innerHTML]="block.html"></h6>
+              }
+            }
+          } @else {
+            <p [innerHTML]="block.html"></p>
+          }
         }
+      } @else if (contentState() === 'empty') {
+        <p class="content-message">This page has no content yet.</p>
+      } @else {
+        <p class="content-message">This page’s content is currently unavailable.</p>
       }
     </article>
   </main>

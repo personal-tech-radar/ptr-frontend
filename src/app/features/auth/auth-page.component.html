@@ -36,7 +36,7 @@
               <div>Nothing in your inbox after a minute?</div>
               <button type="button" (click)="submit()">Send it again</button>
             </div>
-            <a routerLink="/login">← Back to sign in</a>
+            <div class="account-link"><a routerLink="/login">← Back to sign in</a></div>
           } @else {
             <div class="section-label">Password reset</div>
             <p>Your password has been updated.</p>
@@ -184,19 +184,19 @@
             <div class="section-label">What's next</div>
             <ol>
               <li><b>01</b> Open the link — it stays valid for 24 hours.</li>
-              <li><b>02</b> Finish onboarding: experience, technologies, interests, streams.</li>
+              <li><b>02</b> Choose your Discover interests and Protect tech stack.</li>
               <li><b>03</b> Your first radar is assembled the same day.</li>
             </ol>
           } @else {
             <p>
-              Three fields, then a confirmation email. Setting up the radar itself — technologies,
-              interests, streams — happens right after.
+              Three fields, then a confirmation email. Setting up the radar itself — your Discover
+              interests and Protect tech stack — happens right after.
             </p>
             <div class="section-label">How it works</div>
             <ol>
               <li><b>01</b> Fill in the form — name, email, password.</li>
               <li><b>02</b> Open the validation link we send to that address.</li>
-              <li><b>03</b> Finish onboarding: experience, technologies, interests, streams.</li>
+              <li><b>03</b> Choose your Discover interests and Protect tech stack.</li>
               <li><b>04</b> Your first radar is assembled the same day.</li>
             </ol>
           }

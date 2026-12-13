@@ -16,6 +16,9 @@ npm start
 
 The development server is available at `http://localhost:4200`.
 
+For the supported end-to-end setup, use the shared `ptr-local` Compose stack rather than a host
+Angular server. See [local development and portal verification](docs/portal-local-development.md).
+
 ## Verification
 
 ```bash
@@ -78,17 +81,37 @@ Access tokens live in application memory. Rotating refresh tokens are held in br
 - `/signals/:id` public SSR signal page
 - `/info/:id` public SSR information page linked from the footer
 
+The guest home (`/`) is a flat public preview. The authenticated `/radar` view is also a flat,
+date-navigable feed: its filters are **Technology**, **Interests**, and **Saved only**. There is no
+stream-group UI. User setup has three steps after email verification: Discover interests, Protect
+tech stack, and Review. Profile edits use the same two taxonomy concepts.
+
+The product's personal email digests use the same two directions: Discover and Protect. The portal
+does not currently expose a digest-history route. Sent issues are immutable backend archive records
+read through `GET /digest-archive` and `GET /digest-archive/:id`; the live portal feed and the sent
+archive are separate boundaries. Do not document the archive as a browser page until a portal route
+is added.
+
+Public info-page details use Editor.js 2.x OutputData objects. The portal renders `header` blocks
+as H2–H6 and `paragraph` blocks as paragraphs; inline HTML is sanitized, and links are limited to
+HTTP, HTTPS, and mailto URLs.
+
 SSR host validation allows `localhost`, `127.0.0.1`, and the production apex `personalradar.dev`. Do not use a wildcard in production.
 
 ## Email verification links
 
-Verification emails must link to the frontend callback, not directly to the backend:
+Verification emails must link to the frontend callback, not directly to the backend. For the local Compose stack, that callback is:
 
-`http://localhost:4000/auth/verify-email?token=<verification-token>`
+`http://localhost:4300/auth/verify-email?token=<verification-token>`
 
-Set the backend `FRONT_APP_URL` to the public frontend origin. For local development it must be `http://localhost:4000`, not HTTPS, because the local SSR server does not terminate TLS. The generated `/auth/verify-email?token=...` link lands on this SSR-safe frontend callback, which consumes the token through `GET /auth/verify-email`, refreshes the registered user's session state, and continues to `/onboarding`. `/verify-email?token=...` remains available as a compatibility alias.
+Set the backend `FRONT_APP_URL` to the public frontend origin. The local Compose stack sets it to `http://localhost:4300`; a standalone production SSR server still defaults to port `4000`. The generated `/auth/verify-email?token=...` link lands on this SSR-safe frontend callback, which consumes the token through `GET /auth/verify-email`, refreshes the registered user's session state, and continues to `/onboarding`. `/verify-email?token=...` remains available as a compatibility alias.
 
-Run `npm run smoke:registration` with the frontend, backend, and local mailbox running to verify registration, the delivered email link, onboarding continuation, and authenticated redirects in a real browser.
+With the single `ptr-local` Compose stack running from the backend repository, run `npm run smoke:registration` and `npm run smoke:interactive` here. They default to the Compose portal at `http://localhost:4300`, and registration reads the local mailbox at `http://localhost:3400`; they do not start a host Angular server. Override `PTR_FRONTEND_URL` or `PTR_MAILBOX_URL` for another local setup. The interactive smoke checks public SSR, the backend health proxy, public preview, and registration validation. `npm run visual:compare` also targets the Compose portal by default but still requires the separate design reference server at `http://127.0.0.1:4100` (override with `PTR_DESIGN_URL`).
+
+The focused live portal journey checks (`node scripts/portal-journeys.mjs`) exercise the public home and active Info Pages at desktop and narrow viewports. Set `PTR_AUTH_EMAIL` and `PTR_AUTH_PASSWORD` to exercise the authenticated radar/article detail navigation and saved/feedback persistence against the local backend; both variables are required and the script fails rather than silently skipping this journey.
+
+For the full Compose prerequisites, real backend environment values, stable local ports, and the
+desktop/mobile Playwright coverage, use [local development and portal verification](docs/portal-local-development.md).
 
 ## Continuous integration and deployment
 
@@ -106,6 +129,11 @@ Configure these runtime environment variables in Dokploy, not as Docker build ar
 - `PTR_BACKEND_URL` — backend origin reachable from the deployed frontend container.
 - `PTR_BACKEND_API_KEY` — API key used only by the SSR server for protected public API requests.
 - `PORT` — internal Angular SSR port; keep the default `4000` because Nginx proxies to it inside the container.
+
+The exact feature-branch, PR, verification, merge, and production-dispatch procedure is documented
+in [the release runbook](docs/portal-release-runbook.md). This repository has no push-to-main
+deployment trigger: production deployment is a manual `workflow_dispatch` of
+`.github/workflows/deploy-prod.yml` after the change is merged to `main`.
 
 ## Production edge and traffic filtering
 

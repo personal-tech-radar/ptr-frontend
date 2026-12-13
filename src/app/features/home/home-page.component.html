@@ -96,59 +96,22 @@
           }
         </p>
       </div>
-      <div class="filter-column">
-        <div class="filter-trigger">
-          <button
-            type="button"
-            [attr.aria-expanded]="openFilter() === 'stream'"
-            (click)="toggleOpen('stream')"
-          >
-            Streams <small>▾</small>
-          </button>
-          @if (openFilter() === 'stream') {
-            <app-ide-filter-popup
-              title="Streams"
-              [searchable]="false"
-              [options]="streams()"
-              [selectedIds]="selectedStreamIds()"
-              (toggled)="toggleSelection('stream', $event)"
-              (closed)="openFilter.set(null)"
-            />
-          }
-        </div>
-        <p>
-          @for (option of selectedOptions('stream'); track option.id) {
-            <button
-              type="button"
-              class="selected-chip"
-              (click)="toggleSelection('stream', option.id)"
-            >
-              [×] {{ option.name }}
-            </button>
-          } @empty {
-            <span>None selected</span>
-          }
-        </p>
-      </div>
     </div>
     @if (loading()) {
       <app-feed-skeleton />
     } @else if (error()) {
       <div class="empty">{{ error() }}</div>
     } @else if (!signals().length) {
-      <div class="empty">No signals match your current filters.</div>
+      <div class="empty">
+        @if (!selectedTechnologyIds().length && !selectedInterestIds().length) {
+          Choose interests or technologies to see articles on your radar
+        } @else {
+          No signals match your current filters.
+        }
+      </div>
     } @else {
-      @for (group of groups(); track group.name) {
-        <section class="signal-group">
-          <header>
-            <span>§</span>
-            <h3>{{ group.name }}</h3>
-            <i></i><small>{{ group.items.length }}</small>
-          </header>
-          @for (item of group.items; track item.articleId) {
-            <app-signal-card [signal]="item" />
-          }
-        </section>
+      @for (item of signals(); track item.articleId) {
+        <app-signal-card [signal]="item" />
       }
     }
     <app-date-navigation

@@ -19,7 +19,7 @@ describe('TaxonomySelectorComponent', () => {
     fixture.componentInstance.create();
     expect(selected).toEqual([[expect.objectContaining({ name: 'Angular', kind: 'technology' })]]);
   });
-  it('does not create a sixth item', () => {
+  it('allows more than five selected items', () => {
     fixture.componentRef.setInput(
       'selected',
       Array.from({ length: 5 }, (_, id) => ({
@@ -33,6 +33,6 @@ describe('TaxonomySelectorComponent', () => {
     fixture.componentInstance.selectedChange.subscribe(() => (emitted = true));
     fixture.componentInstance.query.set('Sixth');
     fixture.componentInstance.create();
-    expect(emitted).toBe(false);
+    expect(emitted).toBe(true);
   });
 });

@@ -1,9 +1,40 @@
 <article class="signal-row">
   <a class="content" [routerLink]="['/signals', signal().articleId]"
-    ><h4>{{ signal().title }}</h4>
-    <div class="source">{{ signal().sourceName }}</div>
-    <p>{{ signal().shortSummary }}</p></a
+    ><h4>{{ signal().displayHeadline || signal().title }}</h4>
+    <div class="source">Source: {{ signal().sourceName }}</div>
+    @if (signal().direction === 'protect' && signal().affectedTechnology) {
+      <div class="technology">Technology: {{ signal().affectedTechnology }}</div>
+    }
+    <p>
+      {{
+        signal().direction === 'protect' && signal().protectContent?.summary?.trim()
+          ? signal().protectContent?.summary
+          : signal().shortSummary
+      }}
+    </p></a
   >
+  @if (signal().direction === 'protect' && signal().protectContent) {
+    @if (signal().protectContent?.evidence?.length) {
+      <section class="protect-details" aria-labelledby="evidence-heading-{{ signal().articleId }}">
+        <h5 id="evidence-heading-{{ signal().articleId }}">Evidence</h5>
+        <ul>
+          @for (item of signal().protectContent?.evidence; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </section>
+    }
+    @if (signal().protectContent?.actions?.length) {
+      <section class="protect-details" aria-labelledby="actions-heading-{{ signal().articleId }}">
+        <h5 id="actions-heading-{{ signal().articleId }}">What to do</h5>
+        <ul>
+          @for (item of signal().protectContent?.actions; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </section>
+    }
+  }
   @if (actions()) {
     <div class="actions" aria-label="Signal actions">
       <button
@@ -23,11 +54,12 @@
       ><button
         type="button"
         [disabled]="pending()"
-        [attr.aria-pressed]="signal().saved"
+        [class.saved-action]="signal().saved || savedOnly()"
+        [attr.aria-pressed]="signal().saved || savedOnly()"
         aria-live="polite"
         (click)="save.emit()"
       >
-        {{ signal().saved ? '[×]' : '[+]' }} {{ saveLabel() }}
+        {{ signal().saved || savedOnly() ? '[×]' : '[+]' }} {{ saveLabel() }}
       </button>
     </div>
   }

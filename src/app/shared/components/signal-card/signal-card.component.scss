@@ -20,11 +20,36 @@
   font-size: 12px;
   margin-top: 4px;
 }
+.technology {
+  color: var(--ptr-orange);
+  font-size: 12px;
+  margin-top: 3px;
+}
 .content p {
   color: var(--ptr-muted);
   font-size: 14px;
   line-height: 1.85;
   margin: 6px 0 0;
+}
+.protect-details {
+  max-width: 820px;
+  margin-top: 14px;
+}
+.protect-details h5 {
+  margin: 0 0 4px;
+  color: var(--ptr-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.protect-details li {
+  margin: 0;
+  color: var(--ptr-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.protect-details ul {
+  margin: 0;
+  padding-left: 18px;
 }
 .actions {
   display: flex;
@@ -46,6 +71,11 @@
   margin-left: auto;
   color: var(--ptr-green);
   border-color: var(--ptr-green);
+}
+.actions button.saved-action {
+  background: var(--ptr-purple);
+  border-color: var(--ptr-purple);
+  color: var(--ptr-bg);
 }
 .actions button:first-child[aria-pressed='true'] {
   border-color: var(--ptr-green);

@@ -2,12 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router, RouterLink } from '@angular/router';
 import { EMPTY, expand, finalize, forkJoin, map, reduce } from 'rxjs';
 import { FrontendApiService } from '../../core/api/frontend-api.service';
-import {
-  PipelineStatistics,
-  PublicFilterOption,
-  PublicSignal,
-  SignalItem,
-} from '../../core/models/api.models';
+import { PipelineStatistics, PublicFilterOption, SignalItem } from '../../core/models/api.models';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import {
   DateNavigationComponent,
@@ -18,8 +13,9 @@ import { FeedSkeletonComponent } from '../../shared/components/feed-skeleton/fee
 import { IdeFilterPopupComponent } from '../../shared/components/ide-filter-popup/ide-filter-popup.component';
 import { SignalCardComponent } from '../../shared/components/signal-card/signal-card.component';
 import { FooterComponent } from '../../shared/layout/footer/footer.component';
+import { hasRadarFilters } from '../radar/radar-date-state';
 
-type FilterName = 'technology' | 'interest' | 'stream';
+type FilterName = 'technology' | 'interest';
 
 @Component({
   selector: 'app-home-page',
@@ -38,7 +34,6 @@ type FilterName = 'technology' | 'interest' | 'stream';
 export class HomePageComponent {
   private readonly api = inject(FrontendApiService);
   private readonly router = inject(Router);
-  private readonly publicSignals = new Map<string, PublicSignal>();
   private previewRequestId = 0;
   readonly auth = inject(AuthSessionService);
   readonly signals = signal<SignalItem[]>([]);
@@ -48,38 +43,22 @@ export class HomePageComponent {
   readonly openFilter = signal<FilterName | null>(null);
   readonly technologies = signal<PublicFilterOption[]>([]);
   readonly interests = signal<PublicFilterOption[]>([]);
-  readonly streams = signal<PublicFilterOption[]>([]);
   readonly selectedTechnologyIds = signal<string[]>([]);
   readonly selectedInterestIds = signal<string[]>([]);
-  readonly selectedStreamIds = signal<string[]>([]);
   readonly dates = signal(buildRecentDates(new Date(), 30));
   readonly selectedDate = signal(this.dates()[29]);
   readonly timelineLabels = computed(() =>
     buildRecentDateLabels(new Date(`${this.dates()[29]}T12:00:00Z`), 30),
   );
   readonly statistics = signal<PipelineStatistics | null>(null);
-  readonly groups = computed(() => {
-    const grouped = new Map<string, SignalItem[]>();
-    for (const stream of this.streams()) grouped.set(stream.name, []);
-    for (const item of this.signals()) {
-      const name = item.streamName ?? 'Signals';
-      grouped.set(name, [...(grouped.get(name) ?? []), item]);
-    }
-    return [...grouped.entries()]
-      .filter(([, items]) => items.length)
-      .map(([name, items]) => ({ name, items }));
-  });
-
   constructor() {
     forkJoin({
       technologies: this.loadCatalog('technology'),
       interests: this.loadCatalog('interest'),
-      streams: this.api.publicStreams(),
     }).subscribe({
-      next: ({ technologies, interests, streams }) => {
+      next: ({ technologies, interests }) => {
         this.technologies.set(technologies.map(({ id, name }) => ({ id, name })));
         this.interests.set(interests.map(({ id, name }) => ({ id, name })));
-        this.streams.set(streams.map(({ id, name }) => ({ id, name })));
         this.selectedTechnologyIds.set(
           this.technologies()
             .slice(0, 4)
@@ -90,7 +69,6 @@ export class HomePageComponent {
             .slice(0, 3)
             .map((item) => item.id),
         );
-        this.selectedStreamIds.set(this.streams().map((item) => item.id));
         this.loadPreview();
       },
       error: () => {
@@ -132,74 +110,42 @@ export class HomePageComponent {
   }
 
   toggleSelection(kind: FilterName, id: string): void {
-    const target =
-      kind === 'technology'
-        ? this.selectedTechnologyIds
-        : kind === 'interest'
-          ? this.selectedInterestIds
-          : this.selectedStreamIds;
+    const target = kind === 'technology' ? this.selectedTechnologyIds : this.selectedInterestIds;
     target.update((ids) => (ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]));
     this.loadPreview();
   }
 
   selectedOptions(kind: FilterName): PublicFilterOption[] {
-    const options =
-      kind === 'technology'
-        ? this.technologies()
-        : kind === 'interest'
-          ? this.interests()
-          : this.streams();
-    const ids =
-      kind === 'technology'
-        ? this.selectedTechnologyIds()
-        : kind === 'interest'
-          ? this.selectedInterestIds()
-          : this.selectedStreamIds();
+    const options = kind === 'technology' ? this.technologies() : this.interests();
+    const ids = kind === 'technology' ? this.selectedTechnologyIds() : this.selectedInterestIds();
     return options.filter((option) => ids.includes(option.id));
   }
 
   loadPreview(): void {
-    if (!this.selectedStreamIds().length) {
+    const requestId = ++this.previewRequestId;
+    if (!hasRadarFilters(this.selectedTechnologyIds(), this.selectedInterestIds())) {
       this.signals.set([]);
+      this.loading.set(false);
+      this.error.set('');
       return;
     }
     this.loading.set(true);
     this.error.set('');
-    const requestId = ++this.previewRequestId;
-    forkJoin({
-      preview: this.api.preview({
+    this.api
+      .preview({
         technologyInterestIds: [...this.selectedTechnologyIds(), ...this.selectedInterestIds()],
-        contentStreamIds: this.selectedStreamIds(),
         dateFrom: this.selectedDate(),
         dateTo: this.selectedDate(),
-      }),
-      publicFeed: this.api.publicFeed({
-        dateFrom: this.selectedDate(),
-        dateTo: this.selectedDate(),
-      }),
-    })
+      })
       .pipe(
         finalize(() => {
           if (requestId === this.previewRequestId) this.loading.set(false);
         }),
       )
       .subscribe({
-        next: ({ preview, publicFeed }) => {
+        next: (preview) => {
           if (requestId !== this.previewRequestId) return;
-          this.publicSignals.clear();
-          publicFeed.data.forEach((item) =>
-            this.publicSignals.set(item.articleId ?? item.id, item),
-          );
-          this.signals.set(
-            preview.data.map((item) => {
-              const source = this.publicSignals.get(item.articleId);
-              return {
-                ...item,
-                streamId: source?.primaryStream?.id ?? source?.streams[0]?.id ?? null,
-                streamName: source?.primaryStream?.name ?? source?.streams[0]?.name ?? null,
-              };
-            }),
-          );
+          this.signals.set(preview.data);
           this.statistics.set(preview.meta);
         },
         error: () => {

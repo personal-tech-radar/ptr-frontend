@@ -4,26 +4,6 @@
     <section class="filters">
       <div class="filter-column">
         <div class="filter-trigger">
-          <button type="button" title="Select or unselect all" (click)="toggleAll('technology')">
-            Technology <span>{{ selectedTechnologyIds().length ? '[-]' : '[+]' }}</span>
-          </button>
-        </div>
-        <p>
-          @for (option of technologyOptions(); track option.id) {
-            <button
-              type="button"
-              [class.selected]="selectedTechnologyIds().includes(option.id)"
-              (click)="toggleFilter('technology', option.id)"
-            >
-              {{ selectedTechnologyIds().includes(option.id) ? '[×]' : '[ ]' }} {{ option.name }}
-            </button>
-          } @empty {
-            <span>None selected</span>
-          }
-        </p>
-      </div>
-      <div class="filter-column">
-        <div class="filter-trigger">
           <button type="button" title="Select or unselect all" (click)="toggleAll('interest')">
             Interests <span>{{ selectedInterestIds().length ? '[-]' : '[+]' }}</span>
           </button>
@@ -43,15 +23,19 @@
         </p>
       </div>
       <div class="filter-column">
-        <div class="filter-trigger"><h2>Streams</h2></div>
+        <div class="filter-trigger">
+          <button type="button" title="Select or unselect all" (click)="toggleAll('technology')">
+            Technology <span>{{ selectedTechnologyIds().length ? '[-]' : '[+]' }}</span>
+          </button>
+        </div>
         <p>
-          @for (option of streamOptions(); track option.id) {
+          @for (option of technologyOptions(); track option.id) {
             <button
               type="button"
-              [class.selected]="selectedStreamKeys().includes(option.id)"
-              (click)="toggleFilter('stream', option.id)"
+              [class.selected]="selectedTechnologyIds().includes(option.id)"
+              (click)="toggleFilter('technology', option.id)"
             >
-              {{ selectedStreamKeys().includes(option.id) ? '[×]' : '[ ]' }} {{ option.name }}
+              {{ selectedTechnologyIds().includes(option.id) ? '[×]' : '[ ]' }} {{ option.name }}
             </button>
           } @empty {
             <span>None selected</span>
@@ -67,25 +51,35 @@
         </p>
       </div>
     </section>
+    <app-date-navigation
+      [labels]="timelineLabels()"
+      [active]="dates().indexOf(selectedDate())"
+      (selected)="selectDate($event)"
+      (previous)="moveDate(-1)"
+      (next)="moveDate(1)"
+    />
     <div class="feed-stage">
       @if (loading()) {
         <app-feed-skeleton />
       } @else if (error()) {
         <div class="empty">{{ error() }}</div>
       } @else if (!signals().length) {
-        <div class="empty">No signals match your current filters.</div>
+        <div class="empty">
+          @if (!savedOnly() && !selectedTechnologyIds().length && !selectedInterestIds().length) {
+            Choose interests or technologies to see articles on your radar
+          } @else {
+            No signals match your current filters.
+          }
+        </div>
       } @else {
-        @for (group of groups(); track group.name) {
-          <section class="signal-group">
-            <header>
-              <span>§</span>
-              <h3>{{ group.name }}</h3>
-              <i></i><small>{{ group.items.length }}</small>
-            </header>
-            @for (item of group.items; track item.articleId) {
+        @for (section of sections(); track section.direction) {
+          <section class="feed-section" [attr.aria-labelledby]="section.direction + '-heading'">
+            <h2 [id]="section.direction + '-heading'">{{ section.direction }}</h2>
+            @for (item of section.articles; track item.articleId) {
               <app-signal-card
                 [signal]="item"
                 [actions]="true"
+                [savedOnly]="savedOnly()"
                 [pending]="pending() === item.articleId"
                 [saveConfirmed]="saveConfirmations().includes(item.articleId)"
                 (save)="save(item)"
@@ -112,6 +106,8 @@
           ><b>{{ statistics()?.articlesCollected ?? '—' }}</b> articles collected</span
         ><span
           ><b>{{ statistics()?.articlesAnalyzed ?? '—' }}</b> articles analyzed</span
+        ><span
+          ><b>{{ statistics()?.candidateSources ?? '—' }}</b> candidate sources</span
         ><span
           ><b>{{ signals().length }}</b> selected for your radar</span
         >

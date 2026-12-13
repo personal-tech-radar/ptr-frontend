@@ -2,6 +2,8 @@ import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 
 const output = 'reports/visual';
+const baseUrl = (process.env.PTR_FRONTEND_URL ?? 'http://localhost:4300').replace(/\/$/, '');
+const designUrl = (process.env.PTR_DESIGN_URL ?? 'http://127.0.0.1:4100').replace(/\/$/, '');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch();
 const pages = [
@@ -20,13 +22,13 @@ for (const viewport of [
   const appContext = await browser.newContext({ viewport, javaScriptEnabled: false });
   for (const [name, design, route] of pages) {
     const designPage = await context.newPage();
-    await designPage.goto(`http://127.0.0.1:4100/${design}`, { waitUntil: 'networkidle' });
+    await designPage.goto(`${designUrl}/${design}`, { waitUntil: 'networkidle' });
     await designPage.screenshot({
       path: `${output}/${name}-${viewport.name}-design.png`,
       fullPage: true,
     });
     const appPage = await appContext.newPage();
-    await appPage.goto(`http://127.0.0.1:4000/${route}`, { waitUntil: 'networkidle' });
+    await appPage.goto(`${baseUrl}/${route}`, { waitUntil: 'networkidle' });
     await appPage.screenshot({
       path: `${output}/${name}-${viewport.name}-app.png`,
       fullPage: true,

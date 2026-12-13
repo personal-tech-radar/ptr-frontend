@@ -10,11 +10,21 @@ import { join } from 'node:path';
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
-const angularApp = new AngularNodeAppEngine({
-  trustProxyHeaders: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto'],
-});
+let angularApp: AngularNodeAppEngine | undefined;
 const backendUrl = process.env['PTR_BACKEND_URL'] ?? 'http://127.0.0.1:3300';
 const publicApiKey = process.env['PTR_BACKEND_API_KEY'];
+
+const publicPathOverrides: Record<string, string> = {
+  'technology-interests': 'public/technology-interests',
+  feed: 'public/feed',
+  'feed/statistics': 'public/feed/statistics',
+};
+
+function getAngularApp(): AngularNodeAppEngine {
+  return (angularApp ??= new AngularNodeAppEngine({
+    trustProxyHeaders: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto'],
+  }));
+}
 
 app.use(express.json());
 
@@ -70,7 +80,8 @@ app.all('/api/public/{*path}', (req, res) => {
     res.status(503).json({ statusCode: 503, message: 'Public API access is not configured.' });
     return;
   }
-  const upstream = path.startsWith('signals/') ? `articles/${path.slice(8)}` : path;
+  const upstream =
+    publicPathOverrides[path] ?? (path.startsWith('signals/') ? `articles/${path.slice(8)}` : path);
   void proxy(
     req,
     res,
@@ -110,7 +121,7 @@ app.use(
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
-  angularApp
+  getAngularApp()
     .handle(req)
     .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
     .catch(next);
@@ -134,4 +145,5 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
 /**
  * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.
  */
+export { app };
 export const reqHandler = createNodeRequestHandler(app);

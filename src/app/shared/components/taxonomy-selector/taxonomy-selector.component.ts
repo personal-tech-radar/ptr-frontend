@@ -23,7 +23,7 @@ export class TaxonomySelectorComponent {
   readonly kind = input.required<TaxonomyKind>();
   readonly items = input<TaxonomyItem[]>([]);
   readonly selected = input<TaxonomyItem[]>([]);
-  readonly max = input(5);
+  readonly max = input(999);
   readonly loading = input(false);
   readonly inline = input(false);
   readonly placeholder = input('search...');
