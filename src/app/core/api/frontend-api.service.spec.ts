@@ -50,3 +50,37 @@ describe('FrontendApiService feedback', () => {
     http.verify();
   });
 });
+
+describe('FrontendApiService public API paths', () => {
+  it('uses the public proxy paths without duplicating the backend public prefix', async () => {
+    TestBed.configureTestingModule({
+      providers: [FrontendApiService, provideHttpClient(), provideHttpClientTesting()],
+    });
+    const api = TestBed.inject(FrontendApiService);
+    const http = TestBed.inject(HttpTestingController);
+
+    const taxonomyResponse = firstValueFrom(api.publicTaxonomy('technology', 2));
+    const taxonomyRequest = http.expectOne(
+      (request) =>
+        request.url === '/api/public/technology-interests' &&
+        request.params.get('kind') === 'technology' &&
+        request.params.get('page') === '2' &&
+        request.params.get('limit') === '100',
+    );
+    expect(taxonomyRequest.request.url).not.toContain('/public/public/');
+    taxonomyRequest.flush({ data: [], meta: { page: 2, totalPages: 2 } });
+    await taxonomyResponse;
+
+    const feedResponse = firstValueFrom(api.publicFeed({ page: 3, limit: 25 }));
+    const feedRequest = http.expectOne('/api/public/feed?page=3&limit=25');
+    feedRequest.flush({ data: [], meta: { page: 3, totalPages: 3 } });
+    await feedResponse;
+
+    const statisticsResponse = firstValueFrom(api.pipelineStatistics());
+    const statisticsRequest = http.expectOne('/api/public/feed/statistics');
+    statisticsRequest.flush({});
+    await statisticsResponse;
+
+    http.verify();
+  });
+});

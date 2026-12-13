@@ -73,7 +73,7 @@ export class FrontendApiService {
   publicTaxonomy(kind: TaxonomyKind, page = 1) {
     const params = new HttpParams().set('kind', kind).set('page', page).set('limit', 100);
     return this.http.get<{ data: TaxonomyItem[]; meta: { page: number; totalPages: number } }>(
-      `${APP_CONFIG.publicApiUrl}/public/technology-interests`,
+      `${APP_CONFIG.publicApiUrl}/technology-interests`,
       { params },
     );
   }
@@ -98,12 +98,12 @@ export class FrontendApiService {
     let params = new HttpParams().set('page', filters.page ?? 1).set('limit', filters.limit ?? 100);
     if (filters.dateFrom) params = params.set('dateFrom', filters.dateFrom);
     if (filters.dateTo) params = params.set('dateTo', filters.dateTo);
-    return this.http.get<PublicFeedResponse>(`${APP_CONFIG.publicApiUrl}/public/feed`, {
+    return this.http.get<PublicFeedResponse>(`${APP_CONFIG.publicApiUrl}/feed`, {
       params,
     });
   }
   pipelineStatistics() {
-    return this.http.get<PipelineStatistics>(`${APP_CONFIG.publicApiUrl}/public/feed/statistics`);
+    return this.http.get<PipelineStatistics>(`${APP_CONFIG.publicApiUrl}/feed/statistics`);
   }
   preview(body: { technologyInterestIds: string[]; dateFrom?: string; dateTo?: string }) {
     return this.http.post<PreviewFeedResponse>(`${APP_CONFIG.publicApiUrl}/feed/preview`, body);
