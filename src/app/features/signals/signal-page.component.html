@@ -9,49 +9,36 @@
     <article>
       <h1>{{ detailHeadline }}</h1>
       <div class="metadata">
-        <div>{{ signal.publishedAt ? signal.publishedAt.slice(0, 10) : '' }}</div>
-        @if (affectedTechnology) {
-          <div>
-            Technology: <span>{{ affectedTechnology }}</span>
+        @if (publishedDate) {
+          <div class="metadata-date">{{ publishedDate }}</div>
+        }
+        @if (technologyNames.length) {
+          <div class="metadata-taxonomy">
+            {{ technologyNames.length === 1 ? 'Technology' : 'Technologies' }}:
+            {{ technologyNames.join(' · ') }}
           </div>
         }
-        @if (signal.technologies.length) {
-          <div>
-            Technologies:
-            <span>
-              @for (item of signal.technologies; track item.id; let last = $last) {
-                {{ item.name }}{{ last ? '' : ' · ' }}
-              }
-            </span>
-          </div>
-        }
-        @if (signal.interests.length) {
-          <div>
-            Interests:
-            <span>
-              @for (item of signal.interests; track item.id; let last = $last) {
-                {{ item.name }}{{ last ? '' : ' · ' }}
-              }
-            </span>
-          </div>
+        @if (interestNames.length) {
+          <div class="metadata-taxonomy">Interests: {{ interestNames.join(' · ') }}</div>
         }
       </div>
       @if (summaryParagraphs.length) {
-        <section class="summary" aria-labelledby="article-summary-heading">
-          <h2 id="article-summary-heading">Summary</h2>
+        <section class="summary" aria-label="Article summary">
           @for (paragraph of summaryParagraphs; track paragraph) {
             <p>{{ paragraph }}</p>
           }
         </section>
       }
+      @if (signal.whyItMatters?.trim()) {
+        <section class="why-it-matters" aria-labelledby="why-it-matters-heading">
+          <h2 id="why-it-matters-heading">Why it matters</h2>
+          <p>{{ signal.whyItMatters }}</p>
+        </section>
+      }
       @if (protectContent) {
-        <section class="protect-content" aria-labelledby="protect-content-heading">
-          <h2 id="protect-content-heading">Protect guidance</h2>
+        <section class="protect-content" aria-label="Protect details">
           @if (protectContent.summary) {
-            <section aria-labelledby="protect-summary-heading">
-              <h3 id="protect-summary-heading">What is happening</h3>
-              <p>{{ protectContent.summary }}</p>
-            </section>
+            <p class="protect-summary">{{ protectContent.summary }}</p>
           }
           @if (protectContent.evidence.length) {
             <section aria-labelledby="protect-evidence-heading">
@@ -65,7 +52,7 @@
           }
           @if (protectContent.actions.length) {
             <section aria-labelledby="protect-actions-heading">
-              <h3 id="protect-actions-heading">Recommended actions</h3>
+              <h3 id="protect-actions-heading">What to do</h3>
               <ul>
                 @for (item of protectContent.actions; track item) {
                   <li>{{ item }}</li>

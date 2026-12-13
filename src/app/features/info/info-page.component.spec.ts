@@ -72,6 +72,7 @@ describe('InfoPageComponent', () => {
 
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Privacy Policy');
+    expect(element.querySelector('.updated')?.textContent).toContain('2026.08.02');
     expect(element.querySelector('article')?.textContent).toContain('Privacy content');
     expect(TestBed.inject(Title).getTitle()).toBe('Privacy Policy — Personal Tech Radar');
   });

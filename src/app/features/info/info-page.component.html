@@ -2,7 +2,7 @@
   <app-header [authenticated]="false" actionLabel="← Back to today's radar" actionLink="/" />
   <main class="container">
     <h1>{{ page().title }}</h1>
-    <div class="updated">Last updated · {{ page().updatedAt | date: 'dd MMM yyyy' }}</div>
+    <div class="updated">Last updated · {{ updatedDate() }}</div>
     <article>
       @if (contentState() === 'ready') {
         @for (block of blocks(); track $index) {

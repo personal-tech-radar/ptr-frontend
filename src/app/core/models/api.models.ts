@@ -47,6 +47,7 @@ export interface SignalItem {
   sourceName: string;
   publishedAt: string;
   shortSummary: string;
+  whyItMatters?: string | null;
   score?: number;
   saved?: boolean;
   feedback?: FeedbackType | null;
@@ -85,6 +86,7 @@ export interface PublicSignal {
   publishedAt?: string | null;
   summary?: string | null;
   longSummary?: string | null;
+  whyItMatters?: string | null;
   protectContent?: ProtectContent | null;
   technologies: { id: string; name: string }[];
   interests: { id: string; name: string }[];

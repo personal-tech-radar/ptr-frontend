@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,6 +13,7 @@ import { map } from 'rxjs';
 import { EditorJsDocument, InfoPage } from '../../core/models/api.models';
 import { HeaderComponent } from '../../shared/layout/header/header.component';
 import { FooterComponent } from '../../shared/layout/footer/footer.component';
+import { formatDisplayDate } from '../../shared/utils/display-date';
 
 type RenderedInfoBlock =
   { type: 'header'; level: 2 | 3 | 4 | 5 | 6; html: string } | { type: 'paragraph'; html: string };
@@ -49,7 +49,7 @@ function isEditorJsDocument(value: unknown): value is EditorJsDocument {
 
 @Component({
   selector: 'app-info-page',
-  imports: [DatePipe, HeaderComponent, FooterComponent],
+  imports: [HeaderComponent, FooterComponent],
   templateUrl: './info-page.component.html',
   styleUrl: './info-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +60,7 @@ export class InfoPageComponent {
   readonly page = toSignal(this.route.data.pipe(map((data) => data['page'] as InfoPage)), {
     initialValue: this.route.snapshot.data['page'] as InfoPage,
   });
+  readonly updatedDate = computed(() => formatDisplayDate(this.page().updatedAt));
   readonly blocks = computed<RenderedInfoBlock[]>(() => {
     const fullText: unknown = this.page()?.fullText;
     if (!isEditorJsDocument(fullText)) return [];

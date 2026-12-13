@@ -18,19 +18,16 @@
   line-height: 1.9;
   margin-bottom: 24px;
 }
-.metadata > div:first-child {
+.metadata-date {
   color: var(--ptr-cyan);
 }
-.metadata span {
+.metadata-taxonomy {
   color: var(--ptr-orange);
 }
-.summary {
+.summary,
+.why-it-matters,
+.protect-content {
   max-width: 820px;
-}
-.summary h2,
-.protect-content h2 {
-  font-size: 15px;
-  margin: 0 0 14px;
 }
 .summary p {
   font-size: 14px;
@@ -42,20 +39,28 @@
 .summary p:last-child {
   margin-bottom: 28px;
 }
+.why-it-matters {
+  margin: 0 0 28px;
+}
+.why-it-matters h2,
+.protect-content h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--ptr-cyan);
+}
+.why-it-matters p {
+  color: var(--ptr-muted);
+  font-size: 14px;
+  line-height: 1.85;
+  margin: 0;
+  white-space: pre-line;
+}
 .protect-content {
-  max-width: 820px;
-  margin: 4px 0 28px;
-  padding: 24px;
-  border-left: 3px solid var(--ptr-orange);
-  background: var(--ptr-surface);
+  margin: 0 0 28px;
 }
 .protect-content section + section {
   margin-top: 24px;
-}
-.protect-content h3 {
-  font-size: 13px;
-  margin: 0 0 8px;
-  color: var(--ptr-orange);
 }
 .protect-content p,
 .protect-content li {
@@ -65,6 +70,9 @@
 }
 .protect-content p {
   margin: 0;
+}
+.protect-summary {
+  margin-bottom: 24px !important;
 }
 .protect-content ul {
   margin: 0;
@@ -142,9 +150,6 @@
   }
   .origin {
     padding: 28px 22px;
-  }
-  .protect-content {
-    padding: 20px 16px;
   }
   .detail-actions button:last-child {
     margin-left: 0;

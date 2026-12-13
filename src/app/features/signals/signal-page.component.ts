@@ -7,6 +7,7 @@ import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { FrontendApiService } from '../../core/api/frontend-api.service';
 import { HeaderComponent } from '../../shared/layout/header/header.component';
 import { FooterComponent } from '../../shared/layout/footer/footer.component';
+import { formatDisplayDate } from '../../shared/utils/display-date';
 
 @Component({
   selector: 'app-signal-page',
@@ -31,6 +32,12 @@ export class SignalPageComponent {
   readonly affectedTechnology = this.signal.affectedTechnology?.trim()
     ? this.signal.affectedTechnology.trim()
     : null;
+  readonly technologyNames = dedupeLabels([
+    this.affectedTechnology,
+    ...this.signal.technologies.map((item) => item.name),
+  ]);
+  readonly interestNames = dedupeLabels(this.signal.interests.map((item) => item.name));
+  readonly publishedDate = formatDisplayDate(this.signal.publishedAt);
   readonly summaryParagraphs = splitParagraphs(this.detailSummary);
   readonly protectContent = normalizeProtectContent(this.signal.protectContent);
   constructor() {
@@ -110,6 +117,18 @@ function splitParagraphs(value: string): string[] {
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.replace(/\s*\n\s*/g, ' ').trim())
     .filter(Boolean);
+}
+
+function dedupeLabels(values: (string | null | undefined)[]): string[] {
+  const seen = new Set<string>();
+  return values.flatMap((value) => {
+    const label = value?.trim();
+    if (!label) return [];
+    const key = label.toLocaleLowerCase();
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [label];
+  });
 }
 
 function normalizeProtectContent(value: PublicSignal['protectContent']): ProtectContent | null {
