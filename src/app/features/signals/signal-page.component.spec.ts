@@ -160,4 +160,39 @@ describe('SignalPageComponent', () => {
     );
     expect(getComputedStyle(whyHeading!).color).toBe(getComputedStyle(protectHeading!).color);
   });
+
+  it('renders Markdown summary headings and lists as safe semantic blocks', async () => {
+    const markdownSignal: PublicSignal = {
+      ...signal,
+      longSummary:
+        'A plain paragraph with <script>alert("unsafe")</script>.\n\n### Planning smaller builds safely\n\n- Keep the build focused\n- Measure the result\n\n### Testing and measured results\n\n1. Run the focused test\n2. Compare the output',
+    };
+    await TestBed.configureTestingModule({
+      imports: [SignalPageComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { data: { signal: markdownSignal } } } },
+        {
+          provide: FrontendApiService,
+          useValue: { infoPages: vi.fn(() => of([])), radar: vi.fn(() => of({ days: [] })) },
+        },
+        {
+          provide: AuthSessionService,
+          useValue: { authenticated: vi.fn(() => false), restore: vi.fn(() => of(null)) },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(SignalPageComponent);
+    fixture.detectChanges();
+    const summary = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.summary')!;
+
+    expect(summary.querySelectorAll('h2')).toHaveLength(2);
+    expect(summary.querySelector('h2')?.textContent).toBe('Planning smaller builds safely');
+    expect(summary.querySelectorAll('ul li')).toHaveLength(2);
+    expect(summary.querySelectorAll('ol li')).toHaveLength(2);
+    expect(summary.textContent).not.toContain('###');
+    expect(summary.querySelector('p')?.textContent).toContain('<script>alert("unsafe")</script>');
+    expect(summary.querySelector('script')).toBeNull();
+  });
 });

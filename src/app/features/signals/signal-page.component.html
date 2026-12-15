@@ -22,10 +22,26 @@
           <div class="metadata-taxonomy">Interests: {{ interestNames.join(' · ') }}</div>
         }
       </div>
-      @if (summaryParagraphs.length) {
+      @if (summaryBlocks.length) {
         <section class="summary" aria-label="Article summary">
-          @for (paragraph of summaryParagraphs; track paragraph) {
-            <p>{{ paragraph }}</p>
+          @for (block of summaryBlocks; track $index) {
+            @if (block.type === 'heading') {
+              <h2>{{ block.text }}</h2>
+            } @else if (block.type === 'unordered-list') {
+              <ul>
+                @for (item of block.items; track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            } @else if (block.type === 'ordered-list') {
+              <ol>
+                @for (item of block.items; track item) {
+                  <li>{{ item }}</li>
+                }
+              </ol>
+            } @else {
+              <p>{{ block.text }}</p>
+            }
           }
         </section>
       }

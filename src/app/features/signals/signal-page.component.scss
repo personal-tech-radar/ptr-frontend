@@ -29,25 +29,35 @@
 .protect-content {
   max-width: 820px;
 }
-.summary p {
+.summary p,
+.summary li {
   font-size: 14px;
   line-height: 1.85;
   color: var(--ptr-muted);
-  white-space: pre-line;
+}
+.summary p {
   margin: 0 0 16px;
 }
-.summary p:last-child {
-  margin-bottom: 28px;
-}
-.why-it-matters {
-  margin: 0 0 28px;
-}
+.summary h2,
 .why-it-matters h2,
 .protect-content h3 {
   font-size: 15px;
   font-weight: 600;
   margin: 0 0 8px;
   color: var(--ptr-cyan);
+}
+.summary ul,
+.summary ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+.summary p:last-child,
+.summary ul:last-child,
+.summary ol:last-child {
+  margin-bottom: 28px;
+}
+.why-it-matters {
+  margin: 0 0 28px;
 }
 .why-it-matters p {
   color: var(--ptr-muted);
