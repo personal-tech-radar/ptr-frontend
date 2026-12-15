@@ -61,6 +61,14 @@ This repository contains the Angular SSR frontend for Personal Tech Radar. These
 - Update `README.md` for setup, commands, architecture, or user-visible behavior changes.
 - Prefer concise comments that explain intent, not syntax.
 
+## Execution design and runtime review
+
+- Treat the approved execution design as a contract for every affected portal flow. Record the trigger or frequency, input bounds, global versus per-user scope, records visited, persisted outcome, invalidation rule, and bounded stop/retry behavior.
+- Keep the portal contract aligned with the current design: consume persisted global article analysis and direction DTOs, and do not add per-user-per-article AI requests, classification entities, or duplicate digest calls in the frontend.
+- When reviewing a change that affects a runtime pipeline, state normal and maximum provider request counts and input sizes for users `U` and articles `A`, with a concrete scale example. Do not describe all database or payload work as constant merely because requests are batched.
+- Distinguish unprocessed items, valid negative decisions, malformed responses, and provider failures. Verify that each state is persisted or explicitly finalized and that SDK, service, and queue retries remain bounded.
+- Inspect relevant cron, timer, worker, maintenance, and script callers beyond the diff so recurring scans and duplicate work are not hidden by a narrow frontend change. Do not edit model instructions or add model behavior in this repository; prompt ownership remains with the orchestrator.
+
 ## Workflow and verification
 
 - For informational tasks, answer without changing files.

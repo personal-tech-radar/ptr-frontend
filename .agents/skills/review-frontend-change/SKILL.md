@@ -34,6 +34,14 @@ Inspect the actual diff and relevant neighboring code. Report defects, not style
 - Check README and configuration updates when setup or architecture changes.
 - Compare implementation with approved scope and preserve unrelated work.
 
+## Execution design and runtime contract
+
+- Review affected portal flows against the approved execution design, including trigger or frequency, input bounds, global versus per-user scope, records visited, persisted outcomes, invalidation, and bounded stop/retry behavior.
+- Confirm that the portal consumes persisted global article analyses and direction DTOs without introducing per-user-per-article AI requests, classification entities, or duplicate digest calls.
+- For changes connected to a runtime pipeline, require normal and maximum provider request counts and input sizes across users `U` and articles `A`, plus a concrete scale example. Batching does not make payload, database, or record-processing work constant.
+- Distinguish unprocessed items, valid negative decisions, malformed responses, and provider failures; check that outcomes are persisted or explicitly finalized and that SDK, service, and queue retries are bounded.
+- Trace relevant cron, timer, worker, maintenance, and script callers outside the frontend diff to catch recurring scans and duplicate work. Do not propose model-instruction edits from this frontend review; those belong to the orchestrator.
+
 ## Output
 
 List findings by severity with file and line references. Explain impact and the smallest correction. If there are no findings, say so directly. Confirm the ignored iteration report contains exact verification and final worktree status and is not staged.

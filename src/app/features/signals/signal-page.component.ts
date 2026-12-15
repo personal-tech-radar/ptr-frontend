@@ -38,7 +38,7 @@ export class SignalPageComponent {
   ]);
   readonly interestNames = dedupeLabels(this.signal.interests.map((item) => item.name));
   readonly publishedDate = formatDisplayDate(this.signal.publishedAt);
-  readonly summaryParagraphs = splitParagraphs(this.detailSummary);
+  readonly summaryBlocks = parseSummary(this.detailSummary);
   readonly protectContent = normalizeProtectContent(this.signal.protectContent);
   constructor() {
     afterNextRender(() => {
@@ -112,11 +112,60 @@ export class SignalPageComponent {
   }
 }
 
-function splitParagraphs(value: string): string[] {
-  return value
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.replace(/\s*\n\s*/g, ' ').trim())
-    .filter(Boolean);
+type SummaryBlock =
+  | { type: 'paragraph'; text: string }
+  | { type: 'heading'; text: string }
+  | { type: 'unordered-list'; items: string[] }
+  | { type: 'ordered-list'; items: string[] };
+
+function parseSummary(value: string): SummaryBlock[] {
+  const headingPattern = /^#{1,6}\s+(.+?)\s*#*$/;
+  const listPattern = /^([-+*]|\d+[.)])\s+(.+)$/;
+  const lines = value.replace(/\r\n?/g, '\n').split('\n');
+  const blocks: SummaryBlock[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index].trim();
+    if (!line) {
+      index += 1;
+      continue;
+    }
+
+    const heading = headingPattern.exec(line);
+    if (heading) {
+      blocks.push({ type: 'heading', text: heading[1].trim() });
+      index += 1;
+      continue;
+    }
+
+    const listItem = listPattern.exec(line);
+    if (listItem) {
+      const ordered = /^\d/.test(listItem[1]);
+      const items: string[] = [];
+      while (index < lines.length) {
+        const current = listPattern.exec(lines[index].trim());
+        if (!current || /^\d/.test(current[1]) !== ordered) break;
+        items.push(current[2].trim());
+        index += 1;
+      }
+      blocks.push({ type: ordered ? 'ordered-list' : 'unordered-list', items });
+      continue;
+    }
+
+    const paragraphLines: string[] = [];
+    while (index < lines.length) {
+      const current = lines[index].trim();
+      if (!current || /^#{1,6}\s+.+/.test(current) || /^([-+*]|\d+[.)])\s+.+$/.test(current)) {
+        break;
+      }
+      paragraphLines.push(current);
+      index += 1;
+    }
+    blocks.push({ type: 'paragraph', text: paragraphLines.join(' ') });
+  }
+
+  return blocks;
 }
 
 function dedupeLabels(values: (string | null | undefined)[]): string[] {
