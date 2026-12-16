@@ -6,6 +6,7 @@ import { finalize, Observable } from 'rxjs';
 import { mapApiError } from '../../core/api/api-error';
 import { FrontendApiService } from '../../core/api/frontend-api.service';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
+import { AnalyticsService } from '../../core/analytics/analytics.service';
 import { safeReturnUrl } from '../../core/auth/auth.guard';
 import { HeaderComponent } from '../../shared/layout/header/header.component';
 import { FooterComponent } from '../../shared/layout/footer/footer.component';
@@ -23,6 +24,7 @@ export class AuthPageComponent {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(FrontendApiService);
   private readonly auth = inject(AuthSessionService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly mode = (this.route.snapshot.data['mode'] as Mode) ?? 'login';
@@ -145,7 +147,10 @@ export class AuthPageComponent {
             error: (error: unknown) => this.error.set(mapApiError(error).message),
           });
         } else if (this.mode === 'register') {
-          this.auth.acceptRegistration(result as import('../../core/models/api.models').AuthTokens);
+          const user = this.auth.acceptRegistration(
+            result as import('../../core/models/api.models').AuthTokens,
+          );
+          this.analytics.trackSignUp(user.id);
           this.success.set(true);
         } else if (this.mode === 'forgot-password') this.success.set(true);
         else {

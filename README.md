@@ -73,6 +73,17 @@ Public landing and signal data are server rendered through the protected API bou
 
 Access tokens live in application memory. Rotating refresh tokens are held in browser `sessionStorage`, restored once per tab, and coordinated through a single shared refresh request. They are not placed in `localStorage` and cannot execute during SSR. This matches the current backend body-token contract; an HttpOnly same-site refresh cookie issued by the backend would be the preferred future hardening.
 
+## Analytics
+
+The portal has one SSR-safe Google Tag Manager integration in `src/app/core/analytics/analytics.service.ts`.
+It is enabled only when the configured container ID is non-empty and the browser host is
+`personalradar.dev` or `www.personalradar.dev`; local/test hosts never load live Google tracking. The
+current container is `GTM-TV7823FM`; the GA4 measurement target (`G-WTMTZPJYTQ`) is configured in GTM,
+not in the browser bundle. The loader emits only `sign_up`, `onboarding_start`, and
+`onboarding_complete` after their respective successful server-confirmed actions. Events contain no
+user identifiers; tab-session deduplication uses `sessionStorage` only. Consent gating can be added
+around this single loader later.
+
 ## Routes
 
 - `/` public radar preview for guests; authenticated users continue to `/radar`
