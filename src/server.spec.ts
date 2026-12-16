@@ -38,7 +38,11 @@ afterAll(async () => {
   );
 });
 
-function get(path: string): Promise<{ status: number; body: string }> {
+function get(path: string): Promise<{
+  status: number;
+  body: string;
+  headers: Record<string, string | string[] | undefined>;
+}> {
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('Test server did not start');
   return new Promise((resolve, reject) => {
@@ -46,7 +50,7 @@ function get(path: string): Promise<{ status: number; body: string }> {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (chunk) => (body += chunk));
-      res.on('end', () => resolve({ status: res.statusCode ?? 0, body }));
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, body, headers: res.headers }));
     });
     req.on('error', reject);
     req.end();
@@ -175,5 +179,17 @@ describe('bounded sitemap routing', () => {
 
     expect(malformed.status).toBe(503);
     expect(empty.status).toBe(404);
+  });
+});
+
+describe('crawler response caching', () => {
+  it('marks robots and static sitemap responses as uncached', async () => {
+    const robots = await get('/robots.txt');
+    const sitemap = await get('/sitemap-static.xml');
+
+    expect(robots.status).toBe(200);
+    expect(robots.headers['cache-control']).toBe('no-store');
+    expect(sitemap.status).toBe(200);
+    expect(sitemap.headers['cache-control']).toBe('no-store');
   });
 });

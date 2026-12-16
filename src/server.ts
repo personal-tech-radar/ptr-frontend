@@ -102,7 +102,7 @@ app.get('/robots.txt', (_req, res) => {
 
 app.get(/^\/sitemap(?:-static|-[a-z]+-\d+)?\.xml$/, (req, res) => {
   void sitemapResponse(backendUrl, publicApiKey, req.path).then(({ status, body }) => {
-    res.type('application/xml').status(status).send(body);
+    res.set('Cache-Control', 'no-store').type('application/xml').status(status).send(body);
   });
 });
 
