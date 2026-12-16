@@ -2,10 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ANALYTICS_HOSTNAME, AnalyticsService, GTM_CONFIG } from './analytics.service';
+import { ConsentService } from './consent.service';
 
 describe('AnalyticsService', () => {
   beforeEach(() => {
     sessionStorage.clear();
+    localStorage.clear();
     document.head.querySelector('#ptr-gtm-script')?.remove();
     delete window.dataLayer;
   });
@@ -16,11 +18,18 @@ describe('AnalyticsService', () => {
         AnalyticsService,
         {
           provide: GTM_CONFIG,
-          useValue: { containerId, productionHostnames: ['personalradar.dev'] },
+          useValue: {
+            containerId,
+            measurementId: 'G-TEST',
+            productionHostnames: ['personalradar.dev'],
+          },
         },
         { provide: ANALYTICS_HOSTNAME, useValue: hostname },
       ],
     });
+    const consent = TestBed.inject(ConsentService);
+    consent.initialize();
+    consent.accept();
     return TestBed.inject(AnalyticsService);
   }
 
@@ -76,6 +85,79 @@ describe('AnalyticsService', () => {
     disabled.trackSignUp('user-1');
     expect(document.getElementById('ptr-gtm-script')).toBeNull();
     expect(window.dataLayer).toBeUndefined();
+  });
+
+  it('cleans up loaded analytics when consent becomes unknown', async () => {
+    const service = createService('personalradar.dev');
+    service.start();
+    expect(document.getElementById('ptr-gtm-script')).not.toBeNull();
+
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(window.dataLayer).toEqual([]);
+    expect((window as unknown as Record<string, unknown>)['ga-disable-G-TEST']).toBe(true);
+    expect(document.getElementById('ptr-gtm-script')).toBeNull();
+  });
+
+  it('re-enables the GA flag when consent is accepted again', () => {
+    const service = createService('personalradar.dev');
+    (window as unknown as Record<string, unknown>)['ga-disable-G-TEST'] = true;
+    service.start();
+
+    expect((window as unknown as Record<string, unknown>)['ga-disable-G-TEST']).toBe(false);
+  });
+
+  it('does not revoke shared analytics state on non-production hosts', async () => {
+    const service = createService('localhost');
+    document.cookie = '_ga=unrelated; path=/';
+    window.dataLayer = [{ event: 'gtm.js' }];
+    sessionStorage.setItem('ptr.analytics.other-app', 'keep');
+    service.start();
+
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(document.cookie).toContain('_ga=unrelated');
+    expect(window.dataLayer).toEqual([{ event: 'gtm.js' }]);
+    expect(sessionStorage.getItem('ptr.analytics.other-app')).toBe('keep');
+    expect(document.getElementById('ptr-gtm-script')).toBeNull();
+  });
+
+  it('preserves stored consent and deduplication during analytics bootstrap', async () => {
+    localStorage.setItem(
+      'ptr.analytics.consent',
+      JSON.stringify({ version: 1, choice: 'accepted', expiresAt: Date.now() + 180 * 86400000 }),
+    );
+    document.cookie = '_ga=existing; path=/';
+    sessionStorage.setItem('ptr.analytics.onboarding_start.user-1', '1');
+
+    TestBed.configureTestingModule({
+      providers: [
+        AnalyticsService,
+        {
+          provide: GTM_CONFIG,
+          useValue: {
+            containerId: 'GTM-TEST',
+            measurementId: 'G-TEST',
+            productionHostnames: ['personalradar.dev'],
+          },
+        },
+        { provide: ANALYTICS_HOSTNAME, useValue: 'personalradar.dev' },
+      ],
+    });
+    const service = TestBed.inject(AnalyticsService);
+    const consent = TestBed.inject(ConsentService);
+    consent.initialize();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(document.cookie).toContain('_ga=existing');
+    expect(sessionStorage.getItem('ptr.analytics.onboarding_start.user-1')).toBe('1');
+    expect(document.getElementById('ptr-gtm-script')).not.toBeNull();
+    service.trackOnboardingStart('user-1');
+    expect(window.dataLayer?.map((entry) => entry.event)).not.toContain('onboarding_start');
   });
 
   it('does not load on token-bearing action routes', () => {

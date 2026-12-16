@@ -1,0 +1,16 @@
+@if (consent.status() === 'unknown' || consent.settingsOpen()) {
+  <aside class="card" aria-labelledby="consent-title">
+    <h2 id="consent-title">Help us improve Personal Tech Radar</h2>
+    <p>
+      We use optional analytics cookies to understand how the Radar is used. You can accept or
+      decline.
+    </p>
+    <div class="actions">
+      <button type="button" class="primary" (click)="consent.accept()">Accept</button>
+      <button type="button" class="secondary" (click)="consent.decline()">Decline</button>
+      @if (cookiePolicyId; as policyId) {
+        <a [routerLink]="['/info', policyId]">Cookie Policy</a>
+      }
+    </div>
+  </aside>
+}

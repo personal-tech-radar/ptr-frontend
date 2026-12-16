@@ -78,14 +78,22 @@ Access tokens live in application memory. Rotating refresh tokens are held in br
 
 ## Analytics
 
-The portal has one SSR-safe Google Tag Manager integration in `src/app/core/analytics/analytics.service.ts`.
-It is enabled only when the configured container ID is non-empty and the browser host is
-`personalradar.dev` or `www.personalradar.dev`; local/test hosts never load live Google tracking. The
-current container is `GTM-TV7823FM`; the GA4 measurement target (`G-WTMTZPJYTQ`) is configured in GTM,
-not in the browser bundle. The loader emits only `sign_up`, `onboarding_start`, and
-`onboarding_complete` after their respective successful server-confirmed actions. Events contain no
-user identifiers; tab-session deduplication uses `sessionStorage` only. Consent gating can be added
-around this single loader later.
+The portal has an SSR-safe Google Tag Manager integration in
+`src/app/core/analytics/analytics.service.ts`. It loads only on the configured production hosts
+(`personalradar.dev` and `www.personalradar.dev`) after consent. The configured container is
+`GTM-TV7823FM`, with GA4 measurement ID `G-WTMTZPJYTQ`.
+
+The bottom-left consent card offers equal Accept and Decline choices. The versioned preference is
+stored as `ptr.analytics.consent` for 180 days; expiry is handled by one bounded timer sequence
+(at most eight waits because browser timers cap near 24.8 days), not polling or a background job.
+The footer provides Cookie settings and links to Cookies Policy ID
+`ea7c439b-ae6d-4ed6-8c31-e932eb724e49`.
+
+After acceptance, the loader emits only `sign_up`, `onboarding_start`, and
+`onboarding_complete` after their successful server-confirmed actions. Events contain no user
+identifiers and are deduplicated per tab using `sessionStorage`. Declining, expiry, malformed
+consent, or a cross-tab refusal clears the controlled analytics runtime and schedules a safe reload
+when runtime had loaded; non-production hosts are never cleaned up. PostHog is not installed.
 
 ## Routes
 

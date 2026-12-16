@@ -1,0 +1,49 @@
+:host {
+  position: fixed;
+  z-index: 20;
+  inset-inline-start: 1rem;
+  inset-block-end: 1rem;
+  max-inline-size: min(24rem, calc(100vw - 2rem));
+}
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--ptr-line);
+  border-radius: 0.75rem;
+  background: var(--ptr-bg);
+  color: var(--ptr-text);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 18%);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+p {
+  margin: 0.6rem 0 1rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+button {
+  min-block-size: 2.25rem;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--ptr-line);
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+.primary,
+.secondary {
+  background: transparent;
+  color: var(--ptr-text);
+}
+a {
+  color: inherit;
+  font-size: 0.8rem;
+}
