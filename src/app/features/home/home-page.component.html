@@ -32,7 +32,12 @@
       (previous)="moveDate(-1)"
       (next)="moveDate(1)"
     />
-    <app-radar-feed [signals]="signals()" [loading]="loading()" [error]="error()" />
+    <app-radar-feed
+      [signals]="signals()"
+      [loading]="loading()"
+      [error]="error()"
+      [hideEmptyProtect]="true"
+    />
     <app-date-navigation
       [labels]="timelineLabels()"
       [active]="dates().indexOf(selectedDate())"
@@ -44,13 +49,14 @@
       <p>Pipeline · {{ statistics()?.period ?? 'Last 24h' }}</p>
       <div>
         <span
-          ><b>{{ statistics()?.activeSources ?? '—' }}</b> active sources</span
+          ><b
+            >{{ statistics()?.activeSources ?? '—' }}/{{ statistics()?.candidateSources ?? '—' }}</b
+          >
+          active/candidate sources</span
         ><span
           ><b>{{ statistics()?.articlesCollected ?? '—' }}</b> articles collected</span
         ><span
           ><b>{{ statistics()?.articlesAnalyzed ?? '—' }}</b> articles analyzed</span
-        ><span
-          ><b>{{ statistics()?.candidateSources ?? '—' }}</b> candidate sources</span
         ><span
           ><b>{{ statistics()?.selectedForRadar ?? '—' }}</b> selected for your radar</span
         >

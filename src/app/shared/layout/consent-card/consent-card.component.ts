@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConsentService } from '../../../core/analytics/consent.service';
-import { APP_CONFIG } from '../../../core/config/app-config';
 
 @Component({
   selector: 'app-consent-card',
@@ -12,5 +11,5 @@ import { APP_CONFIG } from '../../../core/config/app-config';
 })
 export class ConsentCardComponent {
   protected readonly consent = inject(ConsentService);
-  protected readonly cookiePolicyId = APP_CONFIG.analytics.cookiePolicyId;
+  protected readonly cookiePolicyId = 'ea7c439b-ae6d-4ed6-8c31-e932eb724e49';
 }

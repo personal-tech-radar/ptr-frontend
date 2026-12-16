@@ -27,6 +27,7 @@ import { AuthSessionService } from '../../core/auth/auth-session.service';
 import {
   hasRadarFilters,
   shouldLoadRestoredRadarState,
+  shouldRefreshRadarToday,
   shouldRefreshRadarDate,
 } from './radar-date-state';
 
@@ -109,6 +110,7 @@ export class RadarPageComponent {
       this.selectedTechnologyIds.set(technology ? technology.split(',') : []);
     if (interest !== null) this.selectedInterestIds.set(interest ? interest.split(',') : []);
     this.savedOnly.set(params.get('saved') === '1');
+    if (this.savedOnly()) this.autoFollowToday.set(false);
     this.autoFollowToday.set(params.get('follow') === '1');
     const scroll = Number(params.get('scroll') ?? 0);
     this.scrollToRestore = Number.isFinite(scroll) ? Math.max(0, scroll) : 0;
@@ -237,7 +239,7 @@ export class RadarPageComponent {
     forkJoin({
       feed: this.api.radar(
         this.savedOnly()
-          ? { saved: true, dateFrom: this.selectedDate(), dateTo: this.selectedDate() }
+          ? { saved: true }
           : {
               technology: this.selectedTechnologyIds(),
               interest: this.selectedInterestIds(),
@@ -286,7 +288,7 @@ export class RadarPageComponent {
   }
   private refreshToday(): void {
     if (
-      !this.autoFollowToday() ||
+      !shouldRefreshRadarToday(this.autoFollowToday(), this.savedOnly()) ||
       !hasRadarFilters(this.selectedTechnologyIds(), this.selectedInterestIds(), this.savedOnly())
     )
       return;

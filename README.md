@@ -83,11 +83,11 @@ The portal has an SSR-safe Google Tag Manager integration in
 (`personalradar.dev` and `www.personalradar.dev`) after consent. The configured container is
 `GTM-TV7823FM`, with GA4 measurement ID `G-WTMTZPJYTQ`.
 
-The bottom-left consent card offers equal Accept and Decline choices. The versioned preference is
-stored as `ptr.analytics.consent` for 180 days; expiry is handled by one bounded timer sequence
-(at most eight waits because browser timers cap near 24.8 days), not polling or a background job.
-The footer provides Cookie settings and links to Cookies Policy ID
-`ea7c439b-ae6d-4ed6-8c31-e932eb724e49`.
+The bottom-left consent card offers equal Accept and Decline choices using the shared guest
+Login/Subscribe action treatment. The versioned preference is stored as `ptr.analytics.consent`
+for 180 days; expiry is handled by one bounded timer sequence (at most eight waits because browser
+timers cap near 24.8 days), not polling or a background job. Cookie settings are available at the
+bottom of Cookies Policy ID `ea7c439b-ae6d-4ed6-8c31-e932eb724e49`, not in the footer.
 
 After acceptance, the loader emits only `sign_up`, `onboarding_start`, and
 `onboarding_complete` after their successful server-confirmed actions. Events contain no user
@@ -110,10 +110,12 @@ when runtime had loaded; non-production hosts are never cleaned up. PostHog is n
   Sitemap failures return `503` rather than being presented as an empty sitemap, and robots is
   explicitly `no-store` so it is not covered by the generic static one-year cache.
 
-The guest home (`/`) is a flat public preview. The authenticated `/radar` view is also a flat,
-date-navigable feed: its filters are **Technology**, **Interests**, and **Saved only**. There is no
-stream-group UI. User setup has three steps after email verification: Discover interests, Protect
-tech stack, and Review. Profile edits use the same two taxonomy concepts.
+The guest home (`/`) is a flat public preview. Successful empty Protect results are omitted without
+adding forced blank feed space; errors remain visible. The authenticated `/radar` view is also a
+flat, date-navigable feed: its filters are **Technology**, **Interests**, and **Saved only**. Saved
+only shows all returned saved articles in one flat list without direction headings, date controls,
+or pagination UI. There is no stream-group UI. User setup has three steps after email verification:
+Discover interests, Protect tech stack, and Review. Profile edits use the same two taxonomy concepts.
 
 The product's personal email digests use the same two directions: Discover and Protect. The portal
 does not currently expose a digest-history route. Sent issues are immutable backend archive records

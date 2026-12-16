@@ -166,6 +166,33 @@ a:hover {
   color: var(--ptr-blue);
 }
 
+.hero-frame {
+  border: 4px double var(--ptr-text);
+  box-sizing: border-box;
+}
+
+.action {
+  border: 1px solid;
+  border-radius: 0;
+  padding: 11px 22px;
+  background: transparent;
+  box-shadow: 4px 4px 0 var(--ptr-surface);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.action--primary {
+  border-color: var(--ptr-green);
+  background: var(--ptr-green);
+  color: var(--ptr-bg);
+  font-weight: 600;
+}
+
+.action--secondary {
+  border-color: var(--ptr-muted);
+  color: var(--ptr-text);
+}
+
 .field {
   display: grid;
   gap: 0.5rem;

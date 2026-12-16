@@ -9,9 +9,7 @@
   text-align: center;
 }
 .hero-frame {
-  border: 4px double var(--ptr-text);
   padding: 44px 24px;
-  box-sizing: border-box;
 }
 .hero h1 {
   font-size: clamp(30px, 5vw, 52px);
@@ -46,23 +44,6 @@
   gap: 14px;
   flex-wrap: wrap;
   margin-top: 28px;
-}
-.action {
-  font-size: 13px;
-  padding: 11px 22px;
-  border: 1px solid;
-  text-decoration: none;
-  box-shadow: 4px 4px 0 var(--ptr-surface);
-}
-.action--primary {
-  background: var(--ptr-green);
-  border-color: var(--ptr-green);
-  color: var(--ptr-bg);
-  font-weight: 600;
-}
-.action--secondary {
-  color: var(--ptr-text);
-  border-color: var(--ptr-muted);
 }
 .radar {
   padding-top: 16px;

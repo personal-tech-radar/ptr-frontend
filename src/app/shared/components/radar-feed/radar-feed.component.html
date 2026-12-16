@@ -1,32 +1,62 @@
 <div class="feed-stage">
-  @for (direction of directions; track direction) {
-    <section class="feed-section" [attr.aria-labelledby]="direction + '-heading'">
-      <h2 [id]="direction + '-heading'">{{ direction }}</h2>
-      @if (loading()) {
-        <app-feed-skeleton />
-      } @else if (error()) {
-        <div class="empty" role="alert">{{ error() }}</div>
-      } @else if (!articles(direction).length) {
-        <div class="empty">
-          {{
-            direction === 'protect'
-              ? 'No Protect signals for this date and selection.'
-              : 'No Discover signals for this date and selection.'
-          }}
-        </div>
-      } @else {
-        @for (item of articles(direction); track item.articleId) {
-          <app-signal-card
-            [signal]="item"
-            [actions]="actions()"
-            [savedOnly]="savedOnly()"
-            [pending]="pending() === item.articleId"
-            [saveConfirmed]="saveConfirmations().includes(item.articleId)"
-            (save)="save.emit(item)"
-            (feedback)="feedback.emit({ item, value: $event })"
-          />
-        }
+  @if (flat()) {
+    @if (loading()) {
+      <app-feed-skeleton />
+    } @else if (error()) {
+      <div class="empty" role="alert">{{ error() }}</div>
+    } @else if (!signals().length) {
+      <div class="empty">No saved signals.</div>
+    } @else {
+      @for (item of signals(); track item.articleId) {
+        <app-signal-card
+          [signal]="item"
+          [actions]="actions()"
+          [savedOnly]="savedOnly()"
+          [pending]="pending() === item.articleId"
+          [saveConfirmed]="saveConfirmations().includes(item.articleId)"
+          (save)="save.emit(item)"
+          (feedback)="feedback.emit({ item, value: $event })"
+        />
       }
-    </section>
+    }
+  } @else {
+    @for (direction of directions; track direction) {
+      @if (
+        direction !== 'protect' ||
+        !hideEmptyProtect() ||
+        loading() ||
+        error() ||
+        articles(direction).length
+      ) {
+        <section class="feed-section" [attr.aria-labelledby]="direction + '-heading'">
+          <h2 [id]="direction + '-heading'">{{ direction }}</h2>
+          @if (loading()) {
+            <app-feed-skeleton />
+          } @else if (error()) {
+            <div class="empty" role="alert">{{ error() }}</div>
+          } @else if (!articles(direction).length) {
+            <div class="empty">
+              {{
+                direction === 'protect'
+                  ? 'No Protect signals for this date and selection.'
+                  : 'No Discover signals for this date and selection.'
+              }}
+            </div>
+          } @else {
+            @for (item of articles(direction); track item.articleId) {
+              <app-signal-card
+                [signal]="item"
+                [actions]="actions()"
+                [savedOnly]="savedOnly()"
+                [pending]="pending() === item.articleId"
+                [saveConfirmed]="saveConfirmations().includes(item.articleId)"
+                (save)="save.emit(item)"
+                (feedback)="feedback.emit({ item, value: $event })"
+              />
+            }
+          }
+        </section>
+      }
+    }
   }
 </div>

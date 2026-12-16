@@ -18,10 +18,6 @@
   margin-bottom: 28px;
   min-block-size: 9rem;
 }
-.feed-stage {
-  min-block-size: 68rem;
-  margin-top: 28px;
-}
 .feed-section h2 {
   color: var(--ptr-green);
   font-size: 15px;
@@ -116,8 +112,5 @@
   .filters {
     grid-template-columns: 1fr;
     padding: 20px;
-  }
-  .feed-stage {
-    min-block-size: 78rem;
   }
 }

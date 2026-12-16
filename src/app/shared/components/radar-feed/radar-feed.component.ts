@@ -15,6 +15,8 @@ export class RadarFeedComponent {
   readonly signals = input<SignalItem[]>([]);
   readonly loading = input(false);
   readonly error = input('');
+  readonly hideEmptyProtect = input(false);
+  readonly flat = input(false);
   readonly actions = input(false);
   readonly savedOnly = input(false);
   readonly pending = input<string | null>(null);

@@ -7,6 +7,10 @@ export function shouldRefreshRadarDate(
   return autoFollowToday && selectedDate !== today && articleCount > 0;
 }
 
+export function shouldRefreshRadarToday(autoFollowToday: boolean, savedOnly: boolean): boolean {
+  return autoFollowToday && !savedOnly;
+}
+
 export function shouldLoadRestoredRadarState(
   restoredUrlState: boolean,
   autoFollowToday: boolean,

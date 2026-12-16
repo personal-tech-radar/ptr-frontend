@@ -12,42 +12,48 @@
       (toggledAll)="toggleAll($event)"
       (savedToggled)="toggleSavedOnly()"
     />
-    <app-date-navigation
-      [labels]="timelineLabels()"
-      [active]="dates().indexOf(selectedDate())"
-      (selected)="selectDate($event)"
-      (previous)="moveDate(-1)"
-      (next)="moveDate(1)"
-    />
+    @if (!savedOnly()) {
+      <app-date-navigation
+        [labels]="timelineLabels()"
+        [active]="dates().indexOf(selectedDate())"
+        (selected)="selectDate($event)"
+        (previous)="moveDate(-1)"
+        (next)="moveDate(1)"
+      />
+    }
     <app-radar-feed
       [signals]="signals()"
       [loading]="loading()"
       [error]="error()"
       [actions]="true"
+      [flat]="savedOnly()"
       [savedOnly]="savedOnly()"
       [pending]="pending()"
       [saveConfirmations]="saveConfirmations()"
       (save)="save($event)"
       (feedback)="feedback($event.item, $event.value)"
     />
-    <app-date-navigation
-      [labels]="timelineLabels()"
-      [active]="dates().indexOf(selectedDate())"
-      (selected)="selectDate($event)"
-      (previous)="moveDate(-1)"
-      (next)="moveDate(1)"
-    />
+    @if (!savedOnly()) {
+      <app-date-navigation
+        [labels]="timelineLabels()"
+        [active]="dates().indexOf(selectedDate())"
+        (selected)="selectDate($event)"
+        (previous)="moveDate(-1)"
+        (next)="moveDate(1)"
+      />
+    }
     <section class="pipeline">
       <p>Pipeline · {{ statistics()?.period ?? 'Last 24h' }}</p>
       <div>
         <span
-          ><b>{{ statistics()?.activeSources ?? '—' }}</b> active sources</span
+          ><b
+            >{{ statistics()?.activeSources ?? '—' }}/{{ statistics()?.candidateSources ?? '—' }}</b
+          >
+          active/candidate sources</span
         ><span
           ><b>{{ statistics()?.articlesCollected ?? '—' }}</b> articles collected</span
         ><span
           ><b>{{ statistics()?.articlesAnalyzed ?? '—' }}</b> articles analyzed</span
-        ><span
-          ><b>{{ statistics()?.candidateSources ?? '—' }}</b> candidate sources</span
         ><span
           ><b>{{ signals().length }}</b> selected for your radar</span
         >

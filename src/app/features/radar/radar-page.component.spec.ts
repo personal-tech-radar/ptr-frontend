@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   hasRadarFilters,
   shouldLoadRestoredRadarState,
+  shouldRefreshRadarToday,
   shouldRefreshRadarDate,
 } from './radar-date-state';
 
@@ -25,6 +26,14 @@ describe('shouldRefreshRadarDate', () => {
   it('allows the first valid today response to move the automatic view', () => {
     expect(shouldRefreshRadarDate(true, '2026-08-13', '2026-08-14', 1)).toBe(true);
     expect(shouldRefreshRadarDate(true, '2026-08-13', '2026-08-14', 0)).toBe(false);
+  });
+});
+
+describe('saved-only today refresh guard', () => {
+  it('does not invoke the ordinary today feed refresh for saved=1 with follow=1', () => {
+    expect(shouldRefreshRadarToday(true, true)).toBe(false);
+    expect(shouldRefreshRadarToday(false, true)).toBe(false);
+    expect(shouldRefreshRadarToday(true, false)).toBe(true);
   });
 });
 

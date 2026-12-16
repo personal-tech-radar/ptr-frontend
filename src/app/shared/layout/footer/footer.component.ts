@@ -3,7 +3,6 @@ import { AsyncPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, shareReplay } from 'rxjs';
 import { FrontendApiService } from '../../../core/api/frontend-api.service';
-import { ConsentService } from '../../../core/analytics/consent.service';
 import { APP_CONFIG } from '../../../core/config/app-config';
 
 @Component({
@@ -15,7 +14,6 @@ import { APP_CONFIG } from '../../../core/config/app-config';
 })
 export class FooterComponent {
   readonly divider = input(true);
-  protected readonly consent = inject(ConsentService);
   readonly pages$ = inject(FrontendApiService)
     .infoPages()
     .pipe(

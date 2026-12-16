@@ -1,5 +1,4 @@
 .feed-stage {
-  min-block-size: 68rem;
   margin-top: 28px;
 }
 .feed-section h2 {
@@ -19,9 +18,4 @@
   font-size: 13px;
   text-align: center;
   border: 1px dashed var(--ptr-line);
-}
-@media (max-width: 700px) {
-  .feed-stage {
-    min-block-size: 78rem;
-  }
 }
