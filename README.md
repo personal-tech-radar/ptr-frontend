@@ -21,6 +21,9 @@ Angular server. See [local development and portal verification](docs/portal-loca
 
 ## Verification
 
+Google Search Console ownership verification is persisted in the document head through
+`src/index.html`.
+
 ```bash
 npm test
 npm run lint
