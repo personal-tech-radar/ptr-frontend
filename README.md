@@ -91,6 +91,13 @@ around this single loader later.
 - `/onboarding`, `/radar`, `/profile` (authenticated)
 - `/signals/:id` public SSR signal page
 - `/info/:id` public SSR information page linked from the footer
+- `/robots.txt` and `/sitemap.xml` public crawler metadata. The sitemap index performs two bounded
+  `limit=1` API probes, then links to 100-URL article/info children; each child performs one
+  server-only API request. `/sitemap-static.xml` contains the home URL without an API request.
+  Article children intentionally omit `lastmod`: backend article `updatedAt` can change when
+  public or personal click counters are incremented, so it is not a trustworthy content timestamp.
+  Sitemap failures return `503` rather than being presented as an empty sitemap, and robots is
+  explicitly `no-store` so it is not covered by the generic static one-year cache.
 
 The guest home (`/`) is a flat public preview. The authenticated `/radar` view is also a flat,
 date-navigable feed: its filters are **Technology**, **Interests**, and **Saved only**. There is no
