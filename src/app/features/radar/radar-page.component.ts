@@ -14,8 +14,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FrontendApiService } from '../../core/api/frontend-api.service';
 import { PipelineStatistics, PublicFilterOption, SignalItem } from '../../core/models/api.models';
 import { auditTime, catchError, forkJoin, fromEvent, interval, merge, of } from 'rxjs';
-import { FeedSkeletonComponent } from '../../shared/components/feed-skeleton/feed-skeleton.component';
-import { SignalCardComponent } from '../../shared/components/signal-card/signal-card.component';
+import { RadarFeedComponent } from '../../shared/components/radar-feed/radar-feed.component';
+import { RadarFiltersComponent } from '../../shared/components/radar-filters/radar-filters.component';
 import {
   DateNavigationComponent,
   buildRecentDateLabels,
@@ -33,8 +33,8 @@ import {
 @Component({
   selector: 'app-radar-page',
   imports: [
-    FeedSkeletonComponent,
-    SignalCardComponent,
+    RadarFeedComponent,
+    RadarFiltersComponent,
     DateNavigationComponent,
     HeaderComponent,
     FooterComponent,
@@ -71,14 +71,6 @@ export class RadarPageComponent {
   private restoringScroll = false;
   private restoredUrlState = false;
   private radarRequestId = 0;
-  readonly sections = computed(() =>
-    (['discover', 'protect'] as const)
-      .map((direction) => ({
-        direction,
-        articles: this.signals().filter((item) => item.direction === direction),
-      }))
-      .filter((section) => section.articles.length),
-  );
   constructor() {
     const browser = isPlatformBrowser(inject(PLATFORM_ID));
     afterNextRender(() => {
