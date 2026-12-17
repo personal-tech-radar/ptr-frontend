@@ -44,7 +44,7 @@ button {
   font-size: 14px;
 }
 @media (min-width: 721px) {
-  .days button:nth-last-child(n + 8) {
+  .days button.desktop-hidden {
     display: none;
   }
 }

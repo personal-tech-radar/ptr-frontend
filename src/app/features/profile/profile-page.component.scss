@@ -96,6 +96,20 @@
   padding: 10px 12px;
   margin-bottom: 24px;
 }
+.form-column .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-block: 0.1rem 0;
+  color: var(--ptr-text);
+  cursor: pointer;
+}
+.form-column .checkbox-row input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--ptr-orange);
+}
 .critical-description {
   max-width: 600px;
   margin: 0;

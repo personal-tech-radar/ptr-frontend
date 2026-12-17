@@ -14,8 +14,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FrontendApiService } from '../../core/api/frontend-api.service';
 import { PipelineStatistics, PublicFilterOption, SignalItem } from '../../core/models/api.models';
 import { auditTime, catchError, forkJoin, fromEvent, interval, merge, of } from 'rxjs';
-import { FeedSkeletonComponent } from '../../shared/components/feed-skeleton/feed-skeleton.component';
-import { SignalCardComponent } from '../../shared/components/signal-card/signal-card.component';
+import { RadarFeedComponent } from '../../shared/components/radar-feed/radar-feed.component';
+import { RadarFiltersComponent } from '../../shared/components/radar-filters/radar-filters.component';
 import {
   DateNavigationComponent,
   buildRecentDateLabels,
@@ -27,14 +27,16 @@ import { AuthSessionService } from '../../core/auth/auth-session.service';
 import {
   hasRadarFilters,
   shouldLoadRestoredRadarState,
+  shouldRefreshRadarToday,
   shouldRefreshRadarDate,
+  toggleFilterSelection,
 } from './radar-date-state';
 
 @Component({
   selector: 'app-radar-page',
   imports: [
-    FeedSkeletonComponent,
-    SignalCardComponent,
+    RadarFeedComponent,
+    RadarFiltersComponent,
     DateNavigationComponent,
     HeaderComponent,
     FooterComponent,
@@ -71,14 +73,6 @@ export class RadarPageComponent {
   private restoringScroll = false;
   private restoredUrlState = false;
   private radarRequestId = 0;
-  readonly sections = computed(() =>
-    (['discover', 'protect'] as const)
-      .map((direction) => ({
-        direction,
-        articles: this.signals().filter((item) => item.direction === direction),
-      }))
-      .filter((section) => section.articles.length),
-  );
   constructor() {
     const browser = isPlatformBrowser(inject(PLATFORM_ID));
     afterNextRender(() => {
@@ -117,6 +111,7 @@ export class RadarPageComponent {
       this.selectedTechnologyIds.set(technology ? technology.split(',') : []);
     if (interest !== null) this.selectedInterestIds.set(interest ? interest.split(',') : []);
     this.savedOnly.set(params.get('saved') === '1');
+    if (this.savedOnly()) this.autoFollowToday.set(false);
     this.autoFollowToday.set(params.get('follow') === '1');
     const scroll = Number(params.get('scroll') ?? 0);
     this.scrollToRestore = Number.isFinite(scroll) ? Math.max(0, scroll) : 0;
@@ -245,7 +240,7 @@ export class RadarPageComponent {
     forkJoin({
       feed: this.api.radar(
         this.savedOnly()
-          ? { saved: true, dateFrom: this.selectedDate(), dateTo: this.selectedDate() }
+          ? { saved: true }
           : {
               technology: this.selectedTechnologyIds(),
               interest: this.selectedInterestIds(),
@@ -294,7 +289,7 @@ export class RadarPageComponent {
   }
   private refreshToday(): void {
     if (
-      !this.autoFollowToday() ||
+      !shouldRefreshRadarToday(this.autoFollowToday(), this.savedOnly()) ||
       !hasRadarFilters(this.selectedTechnologyIds(), this.selectedInterestIds(), this.savedOnly())
     )
       return;
@@ -349,9 +344,8 @@ export class RadarPageComponent {
   }
   toggleFilter(kind: 'technology' | 'interest', id: string): void {
     const target = kind === 'technology' ? this.selectedTechnologyIds : this.selectedInterestIds;
-    target.update((values) =>
-      values.includes(id) ? values.filter((value) => value !== id) : [...values, id],
-    );
+    const options = kind === 'technology' ? this.technologyOptions() : this.interestOptions();
+    target.set(toggleFilterSelection(target(), options, id));
     this.savedOnly.set(false);
     this.updateUrlState();
     this.reloadAfterFilterChange();

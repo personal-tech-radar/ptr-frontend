@@ -21,6 +21,9 @@ Angular server. See [local development and portal verification](docs/portal-loca
 
 ## Verification
 
+Google Search Console ownership verification is persisted in the document head through
+`src/index.html`.
+
 ```bash
 npm test
 npm run lint
@@ -73,18 +76,55 @@ Public landing and signal data are server rendered through the protected API bou
 
 Access tokens live in application memory. Rotating refresh tokens are held in browser `sessionStorage`, restored once per tab, and coordinated through a single shared refresh request. They are not placed in `localStorage` and cannot execute during SSR. This matches the current backend body-token contract; an HttpOnly same-site refresh cookie issued by the backend would be the preferred future hardening.
 
+## Analytics
+
+The portal has an SSR-safe Google Tag Manager integration in
+`src/app/core/analytics/analytics.service.ts`. It loads only on the configured production hosts
+(`personalradar.dev` and `www.personalradar.dev`) after consent. The configured container is
+`GTM-TV7823FM`, with GA4 measurement ID `G-WTMTZPJYTQ`.
+
+The bottom-left consent card offers equal Accept and Decline choices using the shared guest
+Login/Subscribe action treatment. The versioned preference is stored as `ptr.analytics.consent`
+for 180 days; expiry is handled by one bounded timer sequence (at most eight waits because browser
+timers cap near 24.8 days), not polling or a background job. Cookie settings are available at the
+bottom of Cookies Policy ID `ea7c439b-ae6d-4ed6-8c31-e932eb724e49`, not in the footer.
+
+After acceptance, the loader emits only `sign_up`, `onboarding_start`, and
+`onboarding_complete` after their successful server-confirmed actions. Events contain no user
+identifiers and are deduplicated per tab using `sessionStorage`. Declining, expiry, malformed
+consent, or a cross-tab refusal clears the controlled analytics runtime and schedules a safe reload
+when runtime had loaded; non-production hosts are never cleaned up. PostHog is not installed.
+
 ## Routes
 
 - `/` public radar preview for guests; authenticated users continue to `/radar`
 - `/register`, `/login`, `/verify-email`, `/forgot-password`, `/reset-password`
 - `/onboarding`, `/radar`, `/profile` (authenticated)
+
+The authenticated profile page keeps the Daily and Weekly email digest subscription in the first
+profile tab. It is enabled by default for users whose API response does not yet include the
+preference, and the existing **Save changes** action persists changes through `PATCH /users/me`.
+Public preview mode can anchor to the latest available day returned by the API, including a date
+older than the visible 30-day window. Once a user chooses a day, the portal preserves that exact
+day and requests a bounded single-day preview; broader historical ranges remain restricted by the
+API.
+
 - `/signals/:id` public SSR signal page
 - `/info/:id` public SSR information page linked from the footer
+- `/robots.txt` and `/sitemap.xml` public crawler metadata. The sitemap index performs two bounded
+  `limit=1` API probes, then links to 100-URL article/info children; each child performs one
+  server-only API request. `/sitemap-static.xml` contains the home URL without an API request.
+  Article children intentionally omit `lastmod`: backend article `updatedAt` can change when
+  public or personal click counters are incremented, so it is not a trustworthy content timestamp.
+  Sitemap failures return `503` rather than being presented as an empty sitemap, and robots is
+  explicitly `no-store` so it is not covered by the generic static one-year cache.
 
-The guest home (`/`) is a flat public preview. The authenticated `/radar` view is also a flat,
-date-navigable feed: its filters are **Technology**, **Interests**, and **Saved only**. There is no
-stream-group UI. User setup has three steps after email verification: Discover interests, Protect
-tech stack, and Review. Profile edits use the same two taxonomy concepts.
+The guest home (`/`) is a flat public preview. Successful empty Protect results are omitted without
+adding forced blank feed space; errors remain visible. The authenticated `/radar` view is also a
+flat, date-navigable feed: its filters are **Technology**, **Interests**, and **Saved only**. Saved
+only shows all returned saved articles in one flat list without direction headings, date controls,
+or pagination UI. There is no stream-group UI. User setup has three steps after email verification:
+Discover interests, Protect tech stack, and Review. Profile edits use the same two taxonomy concepts.
 
 The product's personal email digests use the same two directions: Discover and Protect. The portal
 does not currently expose a digest-history route. Sent issues are immutable backend archive records
@@ -115,7 +155,7 @@ desktop/mobile Playwright coverage, use [local development and portal verificati
 
 ## Continuous integration and deployment
 
-Pull requests run unit tests, ESLint, and Prettier checks on Node.js 22. The production workflow is started manually in GitHub Actions. It repeats the tests, publishes `prod` and commit-SHA Docker image tags to Docker Hub, and triggers the Dokploy deployment webhook.
+Pull requests run unit tests, ESLint, Prettier, and production-build checks on Node.js 22. After a reviewed pull request is merged to `main`, the production workflow runs automatically. It repeats the tests, publishes `prod` and commit-SHA Docker image tags to Docker Hub, and triggers the Dokploy deployment webhook. Deployments use a non-canceling production concurrency group so later merges wait for an in-progress deployment.
 
 Add these GitHub Actions repository secrets:
 
@@ -130,10 +170,9 @@ Configure these runtime environment variables in Dokploy, not as Docker build ar
 - `PTR_BACKEND_API_KEY` — API key used only by the SSR server for protected public API requests.
 - `PORT` — internal Angular SSR port; keep the default `4000` because Nginx proxies to it inside the container.
 
-The exact feature-branch, PR, verification, merge, and production-dispatch procedure is documented
-in [the release runbook](docs/portal-release-runbook.md). This repository has no push-to-main
-deployment trigger: production deployment is a manual `workflow_dispatch` of
-`.github/workflows/deploy-prod.yml` after the change is merged to `main`.
+The exact feature-branch, PR, verification, merge, and automatic production-deployment procedure is
+documented in [the release runbook](docs/portal-release-runbook.md). The production workflow listens
+only for pushes to `main`; it is not manually dispatchable.
 
 ## Production edge and traffic filtering
 

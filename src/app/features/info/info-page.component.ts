@@ -14,6 +14,7 @@ import { EditorJsDocument, InfoPage } from '../../core/models/api.models';
 import { HeaderComponent } from '../../shared/layout/header/header.component';
 import { FooterComponent } from '../../shared/layout/footer/footer.component';
 import { formatDisplayDate } from '../../shared/utils/display-date';
+import { ConsentService } from '../../core/analytics/consent.service';
 
 type RenderedInfoBlock =
   { type: 'header'; level: 2 | 3 | 4 | 5 | 6; html: string } | { type: 'paragraph'; html: string };
@@ -55,6 +56,8 @@ function isEditorJsDocument(value: unknown): value is EditorJsDocument {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InfoPageComponent {
+  protected readonly cookiePolicyId = 'ea7c439b-ae6d-4ed6-8c31-e932eb724e49';
+  protected readonly consent = inject(ConsentService);
   private readonly route = inject(ActivatedRoute);
   private readonly sanitizer = inject(DomSanitizer);
   readonly page = toSignal(this.route.data.pipe(map((data) => data['page'] as InfoPage)), {

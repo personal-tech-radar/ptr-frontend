@@ -43,6 +43,16 @@ p {
   color: var(--ptr-muted);
   font-style: italic;
 }
+.consent-settings {
+  margin-block-start: 1rem;
+  border: 1px solid var(--ptr-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.65rem 1rem;
+  color: var(--ptr-text);
+  font: inherit;
+  cursor: pointer;
+}
 a {
   color: var(--ptr-cyan);
   text-decoration: underline;

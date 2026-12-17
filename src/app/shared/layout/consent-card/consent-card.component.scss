@@ -1,0 +1,40 @@
+:host {
+  position: fixed;
+  z-index: 20;
+  inset-inline-start: 1rem;
+  inset-block-end: 1rem;
+  max-inline-size: min(24rem, calc(100vw - 2rem));
+}
+
+.cookie-card {
+  padding: 1.25rem;
+  background: var(--ptr-surface);
+  color: var(--ptr-text);
+  border: 1px solid var(--ptr-line);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 18%);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+p {
+  margin: 0.6rem 0 1rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.policy-link {
+  display: block;
+  margin-block-end: 1rem;
+  color: var(--ptr-text);
+  font-size: 0.8rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.action {
+  cursor: pointer;
+}

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { debounceTime, finalize, map, Subject, switchMap } from 'rxjs';
 import { FrontendApiService } from '../../core/api/frontend-api.service';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
+import { AnalyticsService } from '../../core/analytics/analytics.service';
 import { TaxonomyItem, TaxonomyKind } from '../../core/models/api.models';
 import { TaxonomySelectorComponent } from '../../shared/components/taxonomy-selector/taxonomy-selector.component';
 import { HeaderComponent } from '../../shared/layout/header/header.component';
@@ -20,6 +21,7 @@ export class OnboardingPageComponent {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(FrontendApiService);
   private readonly auth = inject(AuthSessionService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly router = inject(Router);
   private readonly queries = new Subject<{ kind: TaxonomyKind; q: string }>();
   readonly technologyItems = signal<TaxonomyItem[]>([]);
@@ -36,6 +38,12 @@ export class OnboardingPageComponent {
 
   constructor() {
     afterNextRender(() => {
+      this.auth.restore().subscribe({
+        next: (user) => {
+          if (user && !user.onboardingCompletedAt) this.analytics.trackOnboardingStart(user.id);
+        },
+        error: () => undefined,
+      });
       this.form.controls.timezone.setValue(
         Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
       );
@@ -74,6 +82,7 @@ export class OnboardingPageComponent {
     return index < this.step() ? '[x]' : index === this.step() ? '[>]' : '[ ]';
   }
   submit(): void {
+    if (this.pending()) return;
     if (this.form.invalid || !this.technologies().length || !this.interests().length) {
       this.error.set('Choose at least one interest and technology.');
       return;
@@ -91,6 +100,7 @@ export class OnboardingPageComponent {
       .subscribe({
         next: (user) => {
           this.auth.updateUser(user);
+          if (user.onboardingCompletedAt) this.analytics.trackOnboardingComplete(user.id);
           void this.router.navigate(['/radar']);
         },
         error: () => this.error.set('We could not save your radar setup.'),

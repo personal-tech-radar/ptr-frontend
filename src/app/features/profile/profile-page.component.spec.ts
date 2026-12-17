@@ -19,6 +19,7 @@ const user: User = {
   onboardingCompletedAt: '2026-08-01T00:00:00Z',
   createdAt: '2026-08-01T00:00:00Z',
   updatedAt: '2026-08-01T00:00:00Z',
+  digestSubscribed: false,
 };
 
 const selectedTaxonomy: UserTaxonomy = {
@@ -36,6 +37,8 @@ describe('ProfilePageComponent', () => {
       userTaxonomy: () => of(selectedTaxonomy),
       taxonomy: () => throwError(() => new Error('catalog unavailable')),
       infoPages: () => of([]),
+      updateMe: vi.fn(() => of(user)),
+      onboarding: vi.fn(() => of(user)),
     };
     const auth = {
       user: signal<User | null>(user),
@@ -62,5 +65,9 @@ describe('ProfilePageComponent', () => {
     expect(fixture.componentInstance.interests().map((item) => item.name)).toEqual([
       'Platform engineering',
     ]);
+    expect(fixture.componentInstance.profile.controls.digestSubscribed.value).toBe(false);
+
+    fixture.componentInstance.save();
+    expect(api.updateMe).toHaveBeenCalledWith(expect.objectContaining({ digestSubscribed: false }));
   });
 });

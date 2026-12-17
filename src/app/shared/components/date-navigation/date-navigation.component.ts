@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  PLATFORM_ID,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'app-date-navigation',
@@ -7,12 +18,45 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DateNavigationComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   readonly labels = input(buildRecentDateLabels());
   readonly active = input(0);
   readonly disabled = input(false);
   readonly selected = output<number>();
   readonly previous = output<void>();
   readonly next = output<void>();
+  readonly desktopStart = computed(
+    () => buildDesktopDateWindow(this.labels().length, this.active()).start,
+  );
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.labels();
+      this.active();
+      if (!this.browser) return;
+      const days = this.host.nativeElement.querySelector<HTMLElement>('.days');
+      const active = days?.querySelector<HTMLElement>(`[data-date-index="${this.active()}"]`);
+      if (!days || !active) return;
+      days.scrollLeft = Math.max(
+        0,
+        active.offsetLeft - (days.clientWidth - active.offsetWidth) / 2,
+      );
+    });
+  }
+
+  isDesktopVisible(index: number): boolean {
+    return index >= this.desktopStart() && index < this.desktopStart() + 7;
+  }
+}
+
+export function buildDesktopDateWindow(
+  length: number,
+  active: number,
+): { start: number; end: number } {
+  const visible = Math.min(7, Math.max(0, length));
+  const start = Math.min(Math.max(0, active - visible + 1), Math.max(0, length - visible));
+  return { start, end: start + visible };
 }
 
 function calendarDate(now: Date, timeZone: string): Date {

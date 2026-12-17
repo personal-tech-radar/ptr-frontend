@@ -1,113 +1,59 @@
 <div class="radar-page artwork-page">
   <app-header [authenticated]="true" />
   <main class="container radar">
-    <section class="filters">
-      <div class="filter-column">
-        <div class="filter-trigger">
-          <button type="button" title="Select or unselect all" (click)="toggleAll('interest')">
-            Interests <span>{{ selectedInterestIds().length ? '[-]' : '[+]' }}</span>
-          </button>
-        </div>
-        <p>
-          @for (option of interestOptions(); track option.id) {
-            <button
-              type="button"
-              [class.selected]="selectedInterestIds().includes(option.id)"
-              (click)="toggleFilter('interest', option.id)"
-            >
-              {{ selectedInterestIds().includes(option.id) ? '[×]' : '[ ]' }} {{ option.name }}
-            </button>
-          } @empty {
-            <span>None selected</span>
-          }
-        </p>
-      </div>
-      <div class="filter-column">
-        <div class="filter-trigger">
-          <button type="button" title="Select or unselect all" (click)="toggleAll('technology')">
-            Technology <span>{{ selectedTechnologyIds().length ? '[-]' : '[+]' }}</span>
-          </button>
-        </div>
-        <p>
-          @for (option of technologyOptions(); track option.id) {
-            <button
-              type="button"
-              [class.selected]="selectedTechnologyIds().includes(option.id)"
-              (click)="toggleFilter('technology', option.id)"
-            >
-              {{ selectedTechnologyIds().includes(option.id) ? '[×]' : '[ ]' }} {{ option.name }}
-            </button>
-          } @empty {
-            <span>None selected</span>
-          }
-        </p>
-      </div>
-      <div>
-        <h2>Saved</h2>
-        <p>
-          <button type="button" (click)="toggleSavedOnly()">
-            {{ savedOnly() ? '[×]' : '[ ]' }} Saved only
-          </button>
-        </p>
-      </div>
-    </section>
-    <app-date-navigation
-      [labels]="timelineLabels()"
-      [active]="dates().indexOf(selectedDate())"
-      (selected)="selectDate($event)"
-      (previous)="moveDate(-1)"
-      (next)="moveDate(1)"
+    <app-radar-filters
+      [technologyOptions]="technologyOptions()"
+      [interestOptions]="interestOptions()"
+      [selectedTechnologyIds]="selectedTechnologyIds()"
+      [selectedInterestIds]="selectedInterestIds()"
+      [showSaved]="true"
+      [savedOnly]="savedOnly()"
+      (toggled)="toggleFilter($event.kind, $event.id)"
+      (toggledAll)="toggleAll($event)"
+      (savedToggled)="toggleSavedOnly()"
     />
-    <div class="feed-stage">
-      @if (loading()) {
-        <app-feed-skeleton />
-      } @else if (error()) {
-        <div class="empty">{{ error() }}</div>
-      } @else if (!signals().length) {
-        <div class="empty">
-          @if (!savedOnly() && !selectedTechnologyIds().length && !selectedInterestIds().length) {
-            Choose interests or technologies to see articles on your radar
-          } @else {
-            No signals match your current filters.
-          }
-        </div>
-      } @else {
-        @for (section of sections(); track section.direction) {
-          <section class="feed-section" [attr.aria-labelledby]="section.direction + '-heading'">
-            <h2 [id]="section.direction + '-heading'">{{ section.direction }}</h2>
-            @for (item of section.articles; track item.articleId) {
-              <app-signal-card
-                [signal]="item"
-                [actions]="true"
-                [savedOnly]="savedOnly()"
-                [pending]="pending() === item.articleId"
-                [saveConfirmed]="saveConfirmations().includes(item.articleId)"
-                (save)="save(item)"
-                (feedback)="feedback(item, $event)"
-              />
-            }
-          </section>
-        }
-      }
-    </div>
-    <app-date-navigation
-      [labels]="timelineLabels()"
-      [active]="dates().indexOf(selectedDate())"
-      (selected)="selectDate($event)"
-      (previous)="moveDate(-1)"
-      (next)="moveDate(1)"
+    @if (!savedOnly()) {
+      <app-date-navigation
+        [labels]="timelineLabels()"
+        [active]="dates().indexOf(selectedDate())"
+        (selected)="selectDate($event)"
+        (previous)="moveDate(-1)"
+        (next)="moveDate(1)"
+      />
+    }
+    <app-radar-feed
+      [signals]="signals()"
+      [loading]="loading()"
+      [error]="error()"
+      [actions]="true"
+      [flat]="savedOnly()"
+      [savedOnly]="savedOnly()"
+      [pending]="pending()"
+      [saveConfirmations]="saveConfirmations()"
+      (save)="save($event)"
+      (feedback)="feedback($event.item, $event.value)"
     />
+    @if (!savedOnly()) {
+      <app-date-navigation
+        [labels]="timelineLabels()"
+        [active]="dates().indexOf(selectedDate())"
+        (selected)="selectDate($event)"
+        (previous)="moveDate(-1)"
+        (next)="moveDate(1)"
+      />
+    }
     <section class="pipeline">
       <p>Pipeline · {{ statistics()?.period ?? 'Last 24h' }}</p>
       <div>
         <span
-          ><b>{{ statistics()?.activeSources ?? '—' }}</b> active sources</span
+          ><b
+            >{{ statistics()?.activeSources ?? '—' }}/{{ statistics()?.candidateSources ?? '—' }}</b
+          >
+          active/candidate sources</span
         ><span
           ><b>{{ statistics()?.articlesCollected ?? '—' }}</b> articles collected</span
         ><span
           ><b>{{ statistics()?.articlesAnalyzed ?? '—' }}</b> articles analyzed</span
-        ><span
-          ><b>{{ statistics()?.candidateSources ?? '—' }}</b> candidate sources</span
         ><span
           ><b>{{ signals().length }}</b> selected for your radar</span
         >

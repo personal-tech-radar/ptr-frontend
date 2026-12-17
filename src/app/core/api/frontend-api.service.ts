@@ -50,8 +50,18 @@ export class FrontendApiService {
   me() {
     return this.http.get<User>(`${this.api}/users/me`);
   }
-  updateMe(body: Partial<User>) {
-    return this.http.patch<User>(`${this.api}/users/me`, body);
+  updateMe(
+    body: Pick<User, 'displayName' | 'githubUrl' | 'timezone'> & {
+      digestSubscribed: boolean;
+    },
+  ) {
+    const payload = {
+      displayName: body.displayName,
+      githubUrl: body.githubUrl,
+      timezone: body.timezone,
+      digestSubscribed: body.digestSubscribed,
+    };
+    return this.http.patch<User>(`${this.api}/users/me`, payload);
   }
   deleteMe() {
     return this.http.delete<void>(`${this.api}/users/me`);
@@ -105,7 +115,12 @@ export class FrontendApiService {
   pipelineStatistics() {
     return this.http.get<PipelineStatistics>(`${APP_CONFIG.publicApiUrl}/feed/statistics`);
   }
-  preview(body: { technologyInterestIds: string[]; dateFrom?: string; dateTo?: string }) {
+  preview(body: {
+    technologyInterestIds: string[];
+    dateFrom?: string;
+    dateTo?: string;
+    latestAvailableDay?: boolean;
+  }) {
     return this.http.post<PreviewFeedResponse>(`${APP_CONFIG.publicApiUrl}/feed/preview`, body);
   }
   infoPages() {

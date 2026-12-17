@@ -78,6 +78,10 @@ This repository contains the Angular SSR frontend for Personal Tech Radar. These
 - Review accessibility, hydration safety, API contracts, bundle impact, documentation, and accidental scope.
 - Never change application behavior merely to silence an unrelated check.
 
+## Production release convention
+
+Production deployment is merge-driven: pull-request checks target `main`, and only a push to `main` runs `.github/workflows/deploy-prod.yml`. Do not document or rely on manual workflow dispatch or feature-ref production deployments.
+
 ## Delivery
 
 - Before completing an implementation iteration, update an ignored Markdown report under `reports/` with completed and incomplete work, exact verification results, problems, unresolved risks, and final worktree status.

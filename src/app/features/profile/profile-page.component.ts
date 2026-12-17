@@ -35,6 +35,7 @@ export class ProfilePageComponent {
     displayName: ['', [Validators.required]],
     githubUrl: [''],
     timezone: [''],
+    digestSubscribed: true,
   });
   readonly password = this.fb.nonNullable.group({
     currentPassword: ['', [Validators.required]],
@@ -52,6 +53,7 @@ export class ProfilePageComponent {
           displayName: u.displayName,
           githubUrl: u.githubUrl ?? '',
           timezone: u.timezone ?? '',
+          digestSubscribed: u.digestSubscribed ?? true,
         });
       },
       error: () => undefined,
@@ -93,6 +95,7 @@ export class ProfilePageComponent {
         displayName: v.displayName,
         githubUrl: v.githubUrl || null,
         timezone: v.timezone,
+        digestSubscribed: v.digestSubscribed,
       })
       .pipe(
         switchMap(() =>

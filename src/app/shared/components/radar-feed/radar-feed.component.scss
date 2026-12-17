@@ -1,0 +1,21 @@
+.feed-stage {
+  margin-top: 28px;
+}
+.feed-section h2 {
+  color: var(--ptr-green);
+  font-size: 15px;
+  font-weight: 400;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.feed-section + .feed-section {
+  margin-top: 30px;
+}
+.empty {
+  padding: 32px 0;
+  color: var(--ptr-muted);
+  font-size: 13px;
+  text-align: center;
+  border: 1px dashed var(--ptr-line);
+}

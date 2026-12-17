@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { handleRobots, sitemapResponse } from './seo/sitemap';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -92,6 +93,17 @@ app.all('/api/public/{*path}', (req, res) => {
 
 app.get('/go/articles/:id', (req, res) => {
   void proxy(req, res, `${backendUrl}/go/articles/${req.params.id}`);
+});
+
+app.get('/robots.txt', (_req, res) => {
+  const robots = handleRobots();
+  res.set(robots.headers).status(200).send(robots.body);
+});
+
+app.get(/^\/sitemap(?:-static|-[a-z]+-\d+)?\.xml$/, (req, res) => {
+  void sitemapResponse(backendUrl, publicApiKey, req.path).then(({ status, body }) => {
+    res.set('Cache-Control', 'no-store').type('application/xml').status(status).send(body);
+  });
 });
 
 /**

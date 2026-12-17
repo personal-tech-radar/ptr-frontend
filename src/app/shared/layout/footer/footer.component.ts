@@ -17,10 +17,19 @@ export class FooterComponent {
     .infoPages()
     .pipe(
       map((pages) => {
-        const order = ['Legal Notice', 'Privacy Policy', 'Cookies Policy'];
+        const order = ['Terms of Use', 'Terms', 'Legal Notice', 'Privacy Policy', 'Cookies Policy'];
         return pages
-          .filter((page) => order.includes(page.title))
-          .sort((a, b) => order.indexOf(a.title) - order.indexOf(b.title));
+          .filter((page) => page.isActive)
+          .map((page, index) => ({ page, index }))
+          .sort((a, b) => {
+            const orderA = order.indexOf(a.page.title);
+            const orderB = order.indexOf(b.page.title);
+            return (
+              (orderA < 0 ? order.length : orderA) - (orderB < 0 ? order.length : orderB) ||
+              a.index - b.index
+            );
+          })
+          .map(({ page }) => page);
       }),
       catchError(() => of([])),
       shareReplay({ bufferSize: 1, refCount: false }),

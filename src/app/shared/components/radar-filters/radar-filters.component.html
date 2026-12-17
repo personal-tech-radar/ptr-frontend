@@ -1,0 +1,35 @@
+<section class="filters" aria-label="Radar filters">
+  @for (kind of kinds; track kind) {
+    <div class="filter-column">
+      <div class="filter-trigger">
+        <button type="button" title="Change filter selection" (click)="toggleAll(kind)">
+          {{ kind === 'interest' ? 'Interests' : 'Technology' }}
+          <span>{{ selected(kind).length ? '[-]' : '[+]' }}</span>
+        </button>
+      </div>
+      <p>
+        @for (option of options(kind); track option.id) {
+          <button
+            type="button"
+            [class.selected]="selected(kind).includes(option.id)"
+            (click)="toggle(kind, option.id)"
+          >
+            {{ selected(kind).includes(option.id) ? '[×]' : '[ ]' }} {{ option.name }}
+          </button>
+        } @empty {
+          <span>None available</span>
+        }
+      </p>
+    </div>
+  }
+  @if (showSaved()) {
+    <div>
+      <h2>Saved</h2>
+      <p>
+        <button type="button" (click)="savedToggled.emit()">
+          {{ savedOnly() ? '[×]' : '[ ]' }} Saved only
+        </button>
+      </p>
+    </div>
+  }
+</section>
