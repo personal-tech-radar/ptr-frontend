@@ -6,10 +6,11 @@
   max-inline-size: min(24rem, calc(100vw - 2rem));
 }
 
-.hero-frame {
+.cookie-card {
   padding: 1.25rem;
-  background: var(--ptr-bg);
+  background: var(--ptr-surface);
   color: var(--ptr-text);
+  border: 1px solid var(--ptr-line);
   box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 18%);
 }
 

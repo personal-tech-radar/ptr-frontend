@@ -3,7 +3,6 @@ import { AsyncPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, shareReplay } from 'rxjs';
 import { FrontendApiService } from '../../../core/api/frontend-api.service';
-import { APP_CONFIG } from '../../../core/config/app-config';
 
 @Component({
   selector: 'app-footer',
@@ -18,19 +17,19 @@ export class FooterComponent {
     .infoPages()
     .pipe(
       map((pages) => {
-        const order = ['Legal Notice', 'Privacy Policy', 'Cookies Policy'];
-        const filtered = pages
-          .filter((page) => order.includes(page.title))
-          .sort((a, b) => order.indexOf(a.title) - order.indexOf(b.title));
-        const policyId = APP_CONFIG.analytics.cookiePolicyId;
-        if (!policyId) return filtered;
-        const policy = filtered.find((page) => page.title === 'Cookies Policy');
-        if (policy)
-          return filtered.map((page) => (page === policy ? { ...page, id: policyId } : page));
-        return [
-          ...filtered,
-          { id: policyId, title: 'Cookies Policy', isActive: true, createdAt: '', updatedAt: '' },
-        ];
+        const order = ['Terms of Use', 'Terms', 'Legal Notice', 'Privacy Policy', 'Cookies Policy'];
+        return pages
+          .filter((page) => page.isActive)
+          .map((page, index) => ({ page, index }))
+          .sort((a, b) => {
+            const orderA = order.indexOf(a.page.title);
+            const orderB = order.indexOf(b.page.title);
+            return (
+              (orderA < 0 ? order.length : orderA) - (orderB < 0 ? order.length : orderB) ||
+              a.index - b.index
+            );
+          })
+          .map(({ page }) => page);
       }),
       catchError(() => of([])),
       shareReplay({ bufferSize: 1, refCount: false }),

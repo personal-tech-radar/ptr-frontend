@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -11,9 +18,9 @@ import {
   TaxonomyItem,
 } from '../../core/models/api.models';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
+import { toggleFilterSelection } from '../radar/radar-date-state';
 import {
   DateNavigationComponent,
-  buildRecentDateLabels,
   buildRecentDates,
 } from '../../shared/components/date-navigation/date-navigation.component';
 import { RadarFeedComponent } from '../../shared/components/radar-feed/radar-feed.component';
@@ -52,7 +59,14 @@ export class HomePageComponent {
   readonly selectedInterestIds = signal<string[]>([]);
   readonly dates = signal(buildRecentDates(new Date(), 30, 'UTC'));
   readonly selectedDate = signal(this.dates()[29]);
-  readonly timelineLabels = signal(buildRecentDateLabels(new Date(), 30, 'UTC'));
+  readonly timelineLabels = computed(() =>
+    this.dates().map((date) => {
+      if (date === buildRecentDates(new Date(), 1, 'UTC')[0]) return 'Today';
+      const value = new Date(`${date}T12:00:00Z`);
+      return `${value.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} ${String(value.getUTCDate()).padStart(2, '0')}`;
+    }),
+  );
+  private automaticDate = true;
   readonly statistics = signal<PipelineStatistics | null>(null);
 
   constructor() {
@@ -110,7 +124,9 @@ export class HomePageComponent {
   }
 
   selectDate(index: number): void {
-    this.selectedDate.set(this.dates()[index]);
+    const selected = this.dates()[index];
+    this.automaticDate = false;
+    this.selectedDate.set(selected);
     this.loadFeed();
   }
 
@@ -128,9 +144,8 @@ export class HomePageComponent {
 
   toggleFilter({ kind, id }: { kind: RadarFilterKind; id: string }): void {
     const selected = kind === 'technology' ? this.selectedTechnologyIds : this.selectedInterestIds;
-    selected.update((values) =>
-      values.includes(id) ? values.filter((value) => value !== id) : [...values, id],
-    );
+    const options = kind === 'technology' ? this.technologies() : this.interests();
+    selected.set(toggleFilterSelection(selected(), options, id));
     this.loadFeed();
   }
 
@@ -144,14 +159,29 @@ export class HomePageComponent {
     }
     this.loading.set(true);
     this.feedSubscription = this.api
-      .preview({
-        technologyInterestIds: [...this.selectedTechnologyIds(), ...this.selectedInterestIds()],
-        dateFrom: this.selectedDate(),
-        dateTo: this.selectedDate(),
-      })
+      .preview(
+        this.automaticDate
+          ? {
+              technologyInterestIds: [
+                ...this.selectedTechnologyIds(),
+                ...this.selectedInterestIds(),
+              ],
+              latestAvailableDay: true,
+            }
+          : {
+              technologyInterestIds: [
+                ...this.selectedTechnologyIds(),
+                ...this.selectedInterestIds(),
+              ],
+              dateFrom: this.selectedDate(),
+              dateTo: this.selectedDate(),
+            },
+      )
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (response) => {
+          if (this.automaticDate && response.selectedDate)
+            this.applySelectedDate(response.selectedDate);
           this.signals.set(response.data);
           this.statistics.set(response.meta);
         },
@@ -166,6 +196,14 @@ export class HomePageComponent {
           this.signals.set([]);
         },
       });
+  }
+
+  private applySelectedDate(date: string): void {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    if (!this.dates().includes(date)) {
+      this.dates.set([...this.dates(), date].sort());
+    }
+    this.selectedDate.set(date);
   }
 
   subscribe(value: string): void {

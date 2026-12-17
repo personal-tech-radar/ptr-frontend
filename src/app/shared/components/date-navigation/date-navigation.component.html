@@ -9,9 +9,11 @@
     ‹
   </button>
   <div class="days">
-    @for (label of labels(); track label; let index = $index) {
+    @for (label of labels(); track index; let index = $index) {
       <button
         type="button"
+        [class.desktop-hidden]="!isDesktopVisible(index)"
+        [attr.data-date-index]="index"
         [attr.aria-disabled]="disabled()"
         [attr.aria-current]="index === active() ? 'date' : null"
         [disabled]="disabled()"

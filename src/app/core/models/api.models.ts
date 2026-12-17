@@ -16,6 +16,7 @@ export interface User {
   githubUrl: string | null;
   emailVerifiedAt: string | null;
   onboardingCompletedAt: string | null;
+  digestSubscribed?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -116,6 +117,7 @@ export interface PublicFeedResponse {
 export interface PreviewFeedResponse {
   data: SignalItem[];
   meta: PipelineStatistics;
+  selectedDate?: string | null;
 }
 
 export interface InfoPageListItem {

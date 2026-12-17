@@ -42,6 +42,10 @@
           ><input id="github" formControlName="githubUrl" />
           <label for="timezone">Timezone</label>
           <input id="timezone" formControlName="timezone" />
+          <label class="checkbox-row" for="digest-subscription">
+            <input id="digest-subscription" type="checkbox" formControlName="digestSubscribed" />
+            <span>Send me Daily and Weekly email digests</span>
+          </label>
         </form>
       }
       @if (tab() === 'tech') {

@@ -29,6 +29,7 @@ import {
   shouldLoadRestoredRadarState,
   shouldRefreshRadarToday,
   shouldRefreshRadarDate,
+  toggleFilterSelection,
 } from './radar-date-state';
 
 @Component({
@@ -343,9 +344,8 @@ export class RadarPageComponent {
   }
   toggleFilter(kind: 'technology' | 'interest', id: string): void {
     const target = kind === 'technology' ? this.selectedTechnologyIds : this.selectedInterestIds;
-    target.update((values) =>
-      values.includes(id) ? values.filter((value) => value !== id) : [...values, id],
-    );
+    const options = kind === 'technology' ? this.technologyOptions() : this.interestOptions();
+    target.set(toggleFilterSelection(target(), options, id));
     this.savedOnly.set(false);
     this.updateUrlState();
     this.reloadAfterFilterChange();

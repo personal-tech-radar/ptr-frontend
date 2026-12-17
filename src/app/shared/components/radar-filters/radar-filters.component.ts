@@ -32,4 +32,8 @@ export class RadarFiltersComponent {
   toggle(kind: RadarFilterKind, id: string): void {
     this.toggled.emit({ kind, id });
   }
+
+  toggleAll(kind: RadarFilterKind): void {
+    this.toggledAll.emit(kind);
+  }
 }

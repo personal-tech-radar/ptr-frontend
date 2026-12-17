@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { buildRecentDateLabels, buildRecentDates } from './date-navigation.component';
+import {
+  buildDesktopDateWindow,
+  buildRecentDateLabels,
+  buildRecentDates,
+} from './date-navigation.component';
+
+describe('desktop date navigation window', () => {
+  it('keeps an active historical anchor inside the visible seven-day window', () => {
+    expect(buildDesktopDateWindow(30, 0)).toEqual({ start: 0, end: 7 });
+    expect(buildDesktopDateWindow(30, 29)).toEqual({ start: 23, end: 30 });
+    expect(buildDesktopDateWindow(30, 12)).toEqual({ start: 6, end: 13 });
+  });
+});
 
 describe('buildRecentDateLabels', () => {
   it('builds the seven-day design window ending in Today', () => {

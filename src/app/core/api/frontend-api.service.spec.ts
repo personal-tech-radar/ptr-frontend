@@ -7,6 +7,37 @@ import { describe, expect, it } from 'vitest';
 import { FrontendApiService } from './frontend-api.service';
 
 describe('FrontendApiService feedback', () => {
+  it('sends only the current profile fields, including digestSubscribed', async () => {
+    TestBed.configureTestingModule({
+      providers: [FrontendApiService, provideHttpClient(), provideHttpClientTesting()],
+    });
+    const api = TestBed.inject(FrontendApiService);
+    const http = TestBed.inject(HttpTestingController);
+
+    const response = firstValueFrom(
+      api.updateMe({
+        displayName: 'Jane',
+        githubUrl: null,
+        timezone: 'Europe/Tbilisi',
+        digestSubscribed: false,
+      }),
+    );
+    const request = http.expectOne('/api/backend/users/me');
+
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({
+      displayName: 'Jane',
+      githubUrl: null,
+      timezone: 'Europe/Tbilisi',
+      digestSubscribed: false,
+    });
+    expect(request.request.body).not.toHaveProperty('dailyDigestEnabled');
+    expect(request.request.body).not.toHaveProperty('weeklyDigestEnabled');
+    request.flush({});
+    await response;
+    http.verify();
+  });
+
   it('sends the feedback type required by the live API contract', async () => {
     TestBed.configureTestingModule({
       providers: [FrontendApiService, provideHttpClient(), provideHttpClientTesting()],

@@ -26,3 +26,12 @@ export function hasRadarFilters(
 ): boolean {
   return savedOnly || technologyIds.length > 0 || interestIds.length > 0;
 }
+
+export function toggleFilterSelection(
+  selected: readonly string[],
+  options: readonly { id: string }[],
+  id: string,
+): string[] {
+  if (selected.length === options.length && options.length > 1) return [id];
+  return selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id];
+}

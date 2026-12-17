@@ -2,7 +2,7 @@
   @for (kind of kinds; track kind) {
     <div class="filter-column">
       <div class="filter-trigger">
-        <button type="button" title="Select or unselect all" (click)="toggledAll.emit(kind)">
+        <button type="button" title="Change filter selection" (click)="toggleAll(kind)">
           {{ kind === 'interest' ? 'Interests' : 'Technology' }}
           <span>{{ selected(kind).length ? '[-]' : '[+]' }}</span>
         </button>

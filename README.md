@@ -100,6 +100,15 @@ when runtime had loaded; non-production hosts are never cleaned up. PostHog is n
 - `/` public radar preview for guests; authenticated users continue to `/radar`
 - `/register`, `/login`, `/verify-email`, `/forgot-password`, `/reset-password`
 - `/onboarding`, `/radar`, `/profile` (authenticated)
+
+The authenticated profile page keeps the Daily and Weekly email digest subscription in the first
+profile tab. It is enabled by default for users whose API response does not yet include the
+preference, and the existing **Save changes** action persists changes through `PATCH /users/me`.
+Public preview mode can anchor to the latest available day returned by the API, including a date
+older than the visible 30-day window. Once a user chooses a day, the portal preserves that exact
+day and requests a bounded single-day preview; broader historical ranges remain restricted by the
+API.
+
 - `/signals/:id` public SSR signal page
 - `/info/:id` public SSR information page linked from the footer
 - `/robots.txt` and `/sitemap.xml` public crawler metadata. The sitemap index performs two bounded

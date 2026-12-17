@@ -4,7 +4,21 @@ import {
   shouldLoadRestoredRadarState,
   shouldRefreshRadarToday,
   shouldRefreshRadarDate,
+  toggleFilterSelection,
 } from './radar-date-state';
+
+describe('shared radar filter selection', () => {
+  const options = [{ id: 'one' }, { id: 'two' }];
+
+  it('keeps group-header behavior separate from individual toggles', () => {
+    expect(toggleFilterSelection(['one', 'two'], options, 'two')).toEqual(['two']);
+    expect(toggleFilterSelection(['two'], options, 'two')).toEqual([]);
+  });
+
+  it('allows a one-option group to become empty', () => {
+    expect(toggleFilterSelection(['only'], [{ id: 'only' }], 'only')).toEqual([]);
+  });
+});
 
 describe('authenticated radar filter requests', () => {
   it('requires at least one interest or technology for a normal feed', () => {

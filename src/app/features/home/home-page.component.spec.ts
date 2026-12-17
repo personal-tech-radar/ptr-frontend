@@ -81,13 +81,64 @@ describe('HomePageComponent guest Radar', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(api.preview).toHaveBeenCalledWith({
       technologyInterestIds: ['technology-1', 'technology-2', 'interest-1', 'interest-2'],
-      dateFrom: component.selectedDate(),
-      dateTo: component.selectedDate(),
+      latestAvailableDay: true,
     });
     expect(component.statistics()).toEqual(stats);
     expect(element.querySelectorAll('app-signal-card')).toHaveLength(2);
     expect(element.textContent).toContain('discover');
     expect(element.textContent).toContain('protect');
+  });
+
+  it('uses the server-selected latest day without inventing a current-day label', () => {
+    api.preview.mockReturnValue(of({ data: [], meta: stats, selectedDate: '2026-01-03' }));
+    create();
+
+    expect(component.selectedDate()).toBe('2026-01-03');
+    expect(component.dates()).toContain('2026-01-03');
+    const selectedIndex = component.dates().indexOf('2026-01-03');
+    expect(component.timelineLabels()[selectedIndex]).toBe('Sat 03');
+  });
+
+  it('keeps manual date navigation out of latest-day mode', () => {
+    create();
+    const manualIndex = component.dates().length - 2;
+    component.selectDate(manualIndex);
+
+    expect(api.preview).toHaveBeenLastCalledWith({
+      technologyInterestIds: ['technology-1', 'technology-2', 'interest-1', 'interest-2'],
+      dateFrom: component.selectedDate(),
+      dateTo: component.selectedDate(),
+    });
+  });
+
+  it('sends an exact explicit request when an older returned day is selected', () => {
+    api.preview
+      .mockReturnValueOnce(of({ data: [], meta: stats, selectedDate: '2026-01-03' }))
+      .mockReturnValue(of({ data: [], meta: stats }));
+    create();
+
+    const oldIndex = component.dates().indexOf('2026-01-03');
+    component.selectDate(oldIndex);
+
+    expect(api.preview).toHaveBeenLastCalledWith({
+      technologyInterestIds: ['technology-1', 'technology-2', 'interest-1', 'interest-2'],
+      dateFrom: '2026-01-03',
+      dateTo: '2026-01-03',
+    });
+  });
+
+  it('keeps the group header behavior unchanged', () => {
+    create();
+    component.toggleAll('technology');
+    expect(component.selectedTechnologyIds()).toEqual([]);
+  });
+
+  it('reduces an all-selected group to the tapped item, then to none', () => {
+    create();
+    component.toggleFilter({ kind: 'technology', id: 'technology-1' });
+    expect(component.selectedTechnologyIds()).toEqual(['technology-1']);
+    component.toggleFilter({ kind: 'technology', id: 'technology-1' });
+    expect(component.selectedTechnologyIds()).toEqual([]);
   });
 
   it('includes taxonomy page two and renders 30 Discover plus one Protect item', () => {
