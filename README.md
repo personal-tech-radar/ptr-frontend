@@ -155,7 +155,7 @@ desktop/mobile Playwright coverage, use [local development and portal verificati
 
 ## Continuous integration and deployment
 
-Pull requests run unit tests, ESLint, and Prettier checks on Node.js 22. The production workflow is started manually in GitHub Actions. It repeats the tests, publishes `prod` and commit-SHA Docker image tags to Docker Hub, and triggers the Dokploy deployment webhook.
+Pull requests run unit tests, ESLint, Prettier, and production-build checks on Node.js 22. After a reviewed pull request is merged to `main`, the production workflow runs automatically. It repeats the tests, publishes `prod` and commit-SHA Docker image tags to Docker Hub, and triggers the Dokploy deployment webhook. Deployments use a non-canceling production concurrency group so later merges wait for an in-progress deployment.
 
 Add these GitHub Actions repository secrets:
 
@@ -170,10 +170,9 @@ Configure these runtime environment variables in Dokploy, not as Docker build ar
 - `PTR_BACKEND_API_KEY` — API key used only by the SSR server for protected public API requests.
 - `PORT` — internal Angular SSR port; keep the default `4000` because Nginx proxies to it inside the container.
 
-The exact feature-branch, PR, verification, merge, and production-dispatch procedure is documented
-in [the release runbook](docs/portal-release-runbook.md). This repository has no push-to-main
-deployment trigger: production deployment is a manual `workflow_dispatch` of
-`.github/workflows/deploy-prod.yml` after the change is merged to `main`.
+The exact feature-branch, PR, verification, merge, and automatic production-deployment procedure is
+documented in [the release runbook](docs/portal-release-runbook.md). The production workflow listens
+only for pushes to `main`; it is not manually dispatchable.
 
 ## Production edge and traffic filtering
 
