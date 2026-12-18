@@ -13,10 +13,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  test:
-    name: Run Tests
+  verify:
+    name: Test, lint, format, and build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -34,11 +34,47 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Run linter
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Build production application
+        run: npm run build
+
+  gate:
+    name: Verify merged PR and checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: verify
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify merged PR exact head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          REQUIRED_CHECKS: Test, lint, format, and build
+        run: node scripts/verify-merged-pr-head.mjs
+
   docker:
-    name: Build and Push Docker Image
+    name: Build & Push Docker Image
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: test
+    needs: gate
 
     steps:
       - name: Checkout repository
@@ -66,7 +102,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   deploy:
-    name: Deploy to production
+    name: Deploy to Dokploy
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: docker
