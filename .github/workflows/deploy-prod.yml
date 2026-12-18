@@ -1,9 +1,10 @@
 name: Deploy to Production
 
 on:
-  push:
+  pull_request:
     branches:
       - main
+    types: [closed]
 
 permissions:
   contents: read
@@ -15,6 +16,7 @@ concurrency:
 jobs:
   verify:
     name: Test, lint, format, and build
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -22,7 +24,7 @@ jobs:
       - name: Checkout merge commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -47,6 +49,7 @@ jobs:
 
   gate:
     name: Verify merged PR and checks
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: verify
@@ -59,7 +62,7 @@ jobs:
       - name: Checkout merge commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -70,7 +73,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_SHA: ${{ github.event.pull_request.merge_commit_sha }}
           REQUIRED_CHECKS: |
             Run Tests
             Lint Check
@@ -80,6 +83,7 @@ jobs:
 
   docker:
     name: Build & Push Docker Image
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: gate
@@ -88,7 +92,7 @@ jobs:
       - name: Checkout merge commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -107,12 +111,13 @@ jobs:
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_IMAGE }}:prod
-            ${{ secrets.DOCKERHUB_IMAGE }}:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_IMAGE }}:${{ github.event.pull_request.merge_commit_sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   deploy:
     name: Deploy to Dokploy
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: docker
