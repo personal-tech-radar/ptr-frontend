@@ -48,7 +48,7 @@ jobs:
         run: npm run build
 
   gate:
-    name: Verify merged PR and checks
+    name: Verify PR Checks
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -82,7 +82,7 @@ jobs:
         run: node scripts/verify-merged-pr-head.mjs
 
   docker:
-    name: Build & Push Docker Image
+    name: Build and Push Docker Image
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 30

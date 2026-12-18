@@ -46,22 +46,20 @@ export function evaluateGate({ mergeSha: sha, pullRequests, workflowRuns, jobs, 
     return { ok: false, reason: 'latest pr-checks.yml jobs response was truncated' };
   }
 
-  const latestByName = new Map();
-  for (const job of jobs.items.filter((item) => item.run_id === latestRun.id)) {
-    const previous = latestByName.get(job.name);
-    const timestamp = new Date(job.started_at || job.created_at || 0).getTime();
-    const previousTimestamp = previous
-      ? new Date(previous.started_at || previous.created_at || 0).getTime()
-      : -1;
-    if (!previous || timestamp >= previousTimestamp) latestByName.set(job.name, job);
-  }
-
-  const missingOrFailed = required.filter((name) => {
-    const job = latestByName.get(name);
-    return !job || job.status !== 'completed' || job.conclusion !== 'success';
+  const runJobs = jobs.items.filter((item) => item.run_id === latestRun.id);
+  const duplicateOrInvalid = required.flatMap((name) => {
+    const matches = runJobs.filter((job) => job.name === name);
+    if (matches.length !== 1) return `${name} (${matches.length} matching jobs)`;
+    const [job] = matches;
+    return job.status === 'completed' && job.conclusion === 'success'
+      ? []
+      : `${name} (${job.status}/${job.conclusion})`;
   });
-  if (missingOrFailed.length) {
-    return { ok: false, reason: `required jobs are not successful: ${missingOrFailed.join(', ')}` };
+  if (duplicateOrInvalid.length) {
+    return {
+      ok: false,
+      reason: `required jobs are missing, duplicated, or unsuccessful: ${duplicateOrInvalid.join(', ')}`,
+    };
   }
 
   return {
