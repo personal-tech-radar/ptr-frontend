@@ -10,6 +10,22 @@ function runTimestamp(run) {
   return new Date(run.run_started_at || run.created_at || 0).getTime();
 }
 
+export function validateCollectionMetadata(response, itemsKey, label) {
+  const items = response?.[itemsKey];
+  if (
+    !Array.isArray(items) ||
+    typeof response.total_count !== 'number' ||
+    !Number.isInteger(response.total_count) ||
+    response.total_count < items.length
+  ) {
+    throw new Error(`${label} response has missing or invalid total_count metadata`);
+  }
+  if (response.total_count > items.length) {
+    throw new Error(`${label} response was truncated`);
+  }
+  return items;
+}
+
 export function evaluateGate({ mergeSha: sha, pullRequests, workflowRuns, jobs, required }) {
   const mergedPullRequests = pullRequests.filter(
     (pullRequest) =>
@@ -101,10 +117,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const workflowResponse = await github(
     `/repos/${repository}/actions/workflows/pr-checks.yml/runs?head_sha=${pullRequest.head.sha}&event=pull_request&per_page=100`,
   );
-  if (workflowResponse.total_count > workflowResponse.workflow_runs.length) {
-    throw new Error('pr-checks.yml workflow-runs response was truncated');
-  }
-  const run = workflowResponse.workflow_runs
+  const workflowRuns = validateCollectionMetadata(
+    workflowResponse,
+    'workflow_runs',
+    'pr-checks.yml workflow-runs',
+  );
+  const run = workflowRuns
     .filter(
       (candidate) =>
         candidate.head_sha === pullRequest.head.sha && candidate.event === 'pull_request',
@@ -115,14 +133,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const jobsResponse = await github(
     `/repos/${repository}/actions/runs/${run.id}/jobs?per_page=100`,
   );
+  const jobs = validateCollectionMetadata(jobsResponse, 'jobs', 'workflow jobs');
   const result = evaluateGate({
     mergeSha,
     pullRequests,
-    workflowRuns: workflowResponse.workflow_runs,
-    jobs: {
-      items: jobsResponse.jobs,
-      truncated: jobsResponse.total_count > jobsResponse.jobs.length,
-    },
+    workflowRuns,
+    jobs: { items: jobs, truncated: false },
     required: requiredChecks,
   });
   if (!result.ok) throw new Error(result.reason);
