@@ -1,6 +1,6 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime, finalize, map, Subject, switchMap } from 'rxjs';
 import { FrontendApiService } from '../../core/api/frontend-api.service';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
@@ -9,6 +9,7 @@ import { TaxonomyItem, TaxonomyKind } from '../../core/models/api.models';
 import { TaxonomySelectorComponent } from '../../shared/components/taxonomy-selector/taxonomy-selector.component';
 import { HeaderComponent } from '../../shared/layout/header/header.component';
 import { FooterComponent } from '../../shared/layout/footer/footer.component';
+import { isEmailAction } from '../../core/notice/email-action-notice.service';
 
 @Component({
   selector: 'app-onboarding-page',
@@ -23,6 +24,7 @@ export class OnboardingPageComponent {
   private readonly auth = inject(AuthSessionService);
   private readonly analytics = inject(AnalyticsService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly queries = new Subject<{ kind: TaxonomyKind; q: string }>();
   readonly technologyItems = signal<TaxonomyItem[]>([]);
   readonly interestItems = signal<TaxonomyItem[]>([]);
@@ -101,7 +103,10 @@ export class OnboardingPageComponent {
         next: (user) => {
           this.auth.updateUser(user);
           if (user.onboardingCompletedAt) this.analytics.trackOnboardingComplete(user.id);
-          void this.router.navigate(['/radar']);
+          const emailAction = this.route.snapshot.queryParamMap.get('emailAction');
+          void this.router.navigate(['/radar'], {
+            queryParams: isEmailAction(emailAction) ? { emailAction } : undefined,
+          });
         },
         error: () => this.error.set('We could not save your radar setup.'),
       });

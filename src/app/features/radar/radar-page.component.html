@@ -1,4 +1,5 @@
 <div class="radar-page artwork-page">
+  <app-email-action-notice (savedRequested)="showSavedFromNotice()" />
   <app-header [authenticated]="true" />
   <main class="container radar">
     <app-radar-filters

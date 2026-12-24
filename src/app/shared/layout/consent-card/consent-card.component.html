@@ -1,19 +1,21 @@
-@if (consent.status() === 'unknown' || consent.settingsOpen()) {
-  <aside class="cookie-card" aria-label="Cookie consent">
-    <p>
-      We use optional analytics cookies to understand how the Radar is used. You can accept or
-      decline.
-    </p>
-    @if (cookiePolicyId; as policyId) {
-      <a class="policy-link" [routerLink]="['/info', policyId]">Read our Cookie Policy</a>
-    }
-    <div class="actions">
-      <button type="button" class="action action--primary" (click)="consent.accept()">
-        Accept
-      </button>
-      <button type="button" class="action action--secondary" (click)="consent.decline()">
-        Decline
-      </button>
-    </div>
-  </aside>
+@if ((consent.status() === 'unknown' || consent.settingsOpen()) && !emailActionNotice.action()) {
+  <app-card-shell [dimmed]="false">
+    <aside class="cookie-card" aria-label="Cookie consent">
+      <p>
+        We use optional analytics cookies to understand how the Radar is used. You can accept or
+        decline.
+      </p>
+      @if (cookiePolicyId; as policyId) {
+        <a class="policy-link" [routerLink]="['/info', policyId]">Read our Cookie Policy</a>
+      }
+      <div class="actions">
+        <button type="button" class="action action--primary" (click)="consent.accept()">
+          Accept
+        </button>
+        <button type="button" class="action action--secondary" (click)="consent.decline()">
+          Decline
+        </button>
+      </div>
+    </aside>
+  </app-card-shell>
 }

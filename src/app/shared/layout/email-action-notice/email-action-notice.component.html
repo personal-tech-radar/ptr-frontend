@@ -1,0 +1,50 @@
+@if (notice.action(); as action) {
+  <app-card-shell [dimmed]="true">
+    <aside class="notice" role="status" aria-live="polite" aria-label="Email action result">
+      <div class="notice__copy">
+        <h2>
+          @switch (action) {
+            @case ('save') {
+              Article saved
+            }
+            @case ('useful') {
+              Thanks for your feedback!
+            }
+            @case ('not_useful') {
+              Thanks for your feedback!
+            }
+            @case ('error') {
+              Something went wrong
+            }
+          }
+        </h2>
+        <p>
+          @switch (action) {
+            @case ('save') {
+              You can come back to this article anytime in your Saved list.
+            }
+            @case ('useful') {
+              You marked this article as useful. We'll use your feedback to improve your
+              recommendations.
+            }
+            @case ('not_useful') {
+              You marked this article as not useful. We'll use your feedback to improve your
+              recommendations.
+            }
+            @case ('error') {
+              We couldn't process your request. The link may no longer be available.
+            }
+          }
+        </p>
+      </div>
+      <div class="notice__actions">
+        @if (action === 'save') {
+          <button type="button" class="action action--primary" (click)="viewSaved()">
+            View saved
+          </button>
+        }
+        <button type="button" class="action action--secondary" (click)="dismiss()">Got it</button>
+      </div>
+    </aside>
+  </app-card-shell>
+}

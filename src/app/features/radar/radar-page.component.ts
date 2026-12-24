@@ -24,6 +24,8 @@ import {
 import { FooterComponent } from '../../shared/layout/footer/footer.component';
 import { HeaderComponent } from '../../shared/layout/header/header.component';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
+import { EmailActionNoticeService } from '../../core/notice/email-action-notice.service';
+import { EmailActionNoticeComponent } from '../../shared/layout/email-action-notice/email-action-notice.component';
 import {
   hasRadarFilters,
   shouldLoadRestoredRadarState,
@@ -40,6 +42,7 @@ import {
     DateNavigationComponent,
     HeaderComponent,
     FooterComponent,
+    EmailActionNoticeComponent,
   ],
   templateUrl: './radar-page.component.html',
   styleUrl: './radar-page.component.scss',
@@ -51,6 +54,7 @@ export class RadarPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly emailActionNotice = inject(EmailActionNoticeService);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly signals = signal<SignalItem[]>([]);
@@ -74,6 +78,7 @@ export class RadarPageComponent {
   private restoredUrlState = false;
   private radarRequestId = 0;
   constructor() {
+    this.destroyRef.onDestroy(() => this.emailActionNotice.dismiss());
     const browser = isPlatformBrowser(inject(PLATFORM_ID));
     afterNextRender(() => {
       if (browser) {
@@ -96,7 +101,16 @@ export class RadarPageComponent {
   }
   private restoreUrlState(): void {
     const params = this.route.snapshot.queryParamMap;
-    if (!params.keys.some((key) => key !== 'scroll')) {
+    const emailAction = params.get('emailAction');
+    if (this.emailActionNotice.capture(emailAction)) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { emailAction: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
+    if (!params.keys.some((key) => key !== 'scroll' && key !== 'emailAction')) {
       this.selectedDate.set(this.dates()[this.dates().length - 1]);
       return;
     }
@@ -169,6 +183,10 @@ export class RadarPageComponent {
           this.selectedTechnologyIds.set(technologies.map((item) => item.id));
           this.selectedInterestIds.set(interests.map((item) => item.id));
         }
+        if (this.savedOnly()) {
+          if (this.radarRequestId === 0) this.load();
+          return;
+        }
         if (
           shouldLoadRestoredRadarState(
             this.restoredUrlState,
@@ -179,7 +197,10 @@ export class RadarPageComponent {
           this.load();
         else this.loadInitialWeek();
       },
-      error: () => this.load(),
+      error: () => {
+        if (this.savedOnly() && this.radarRequestId > 0) return;
+        this.load();
+      },
     });
   }
   private loadInitialWeek(): void {
@@ -355,6 +376,10 @@ export class RadarPageComponent {
     this.savedOnly.update((value) => !value);
     this.updateUrlState();
     this.load();
+  }
+  showSavedFromNotice(): void {
+    if (this.savedOnly()) return;
+    this.toggleSavedOnly();
   }
   save(item: SignalItem): void {
     if (this.pending()) return;
