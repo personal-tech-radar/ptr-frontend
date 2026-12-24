@@ -132,6 +132,13 @@ read through `GET /digest-archive` and `GET /digest-archive/:id`; the live porta
 archive are separate boundaries. Do not document the archive as a browser page until a portal route
 is added.
 
+Email action links return to `/radar` with a URL marker that is removed on arrival. After authentication
+and any required onboarding, the radar consumes the marker once, removes it with a replace-url navigation,
+and shows one dismissible centered notice. Save notices include a `View saved` button; unsupported
+query values are ignored, while server failures send `emailAction=error`. The notice is not shown on
+login or other routes, and it does not change cookie consent. Its optional viewport dimming is
+non-blocking and does not affect the card itself.
+
 Public info-page details use Editor.js 2.x OutputData objects. The portal renders `header` blocks
 as H2–H6 and `paragraph` blocks as paragraphs; inline HTML is sanitized, and links are limited to
 HTTP, HTTPS, and mailto URLs.
